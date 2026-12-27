@@ -1,0 +1,540 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Eastmark | Synthetic demo | Equity sentiment</title><style>:root{--ink:#122d37;--muted:#576e76;--line:#dae4e3;--teal:#087962;--peach:#f49761;--paper:#f5f7f6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1180px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.mast,.brand,.headline,.blocktitle,.legend,.numbers,.key,.mentions{display:flex;align-items:center}
+.mast{height:69px;gap:22px}
+.brand{font-size:23px;letter-spacing:-.9px;font-weight:740;gap:8px;margin-right:auto}
+.tag,.kicker,.eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.65px}
+.tag{background:#fff0dc;color:#864516;border-radius:5px;padding:5px 10px;letter-spacing:1px}
+time,.sub,.fine,.notice,footer,details p{font-size:13px;color:var(--muted)}
+.headline,.blocktitle{justify-content:space-between;align-items:flex-end}
+.headline{margin:30px 0 8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,4vw,44px);letter-spacing:-1.9px;line-height:1.1}
+.kicker{color:var(--teal);margin-bottom:7px}
+nav{display:none;gap:3px;padding:4px;background:#e4ecea;border-radius:10px}
+.enhanced nav{display:flex}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit;padding:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #cc743b;outline-offset:2px}
+nav button{padding:8px 19px;font-size:14px;font-weight:600;border-radius:7px;color:#49636a}
+nav button[aria-pressed=true]{background:white;color:#0b6455;box-shadow:0 1px 5px #122d371a}
+.notice{margin:6px 0 21px}
+.alert{font-size:13px;background:#fff0dc;color:#7b441a;padding:9px 14px;border-radius:6px;margin:10px 0}
+.fallback{margin:24px 0 12px}
+.enhanced .fallback{display:none}
+.focus{display:grid;grid-template-columns:41% 59%;align-items:center;padding:26px 32px 22px;background:#102e39;border-radius:17px;color:#fff}
+.eyebrow{color:#92daca;letter-spacing:1.5px}
+.primary h2{font-size:clamp(25px,2.5vw,33px);letter-spacing:-1px;line-height:1.16;margin:7px 0 18px}
+.numbers{gap:28px}
+.numbers>div+div{padding-left:26px;border-left:1px solid #36515b}
+.numbers small,.legend,.note{font-size:12.5px;color:#c1d3d8}
+.numbers strong{display:block;font-size:clamp(19px,2.3vw,27px);letter-spacing:-.65px;white-space:nowrap}
+.primary{padding-right:12px}
+.note{margin-top:16px}
+.move{display:inline-block;font-size:13px;letter-spacing:0;font-weight:600;vertical-align:middle;margin-left:4px}
+.move.negative{color:#ffb9a4}.move.positive{color:#7af1cd}
+.legend{justify-content:flex-start;gap:20px;margin:0 0 6px 9px}
+.legend span:last-child{margin-left:auto;color:#a8bfc5}
+.legend i,.key i{display:inline-block;vertical-align:middle;margin-right:6px}
+.legend i{width:16px;border-top:2px solid #66e1c1}
+.legend .dash{border-top:2px dashed #ffbe79}
+.chart svg{display:block;width:100%;overflow:visible}
+svg text{font:12px "Segoe UI",Arial,sans-serif;fill:#b2c7ce}
+.grid{stroke:#2b4954;stroke-width:1}
+.real,.prediction{stroke-linecap:round;stroke-linejoin:round;fill:none}
+.real{stroke:#66e1c1;stroke-width:2.7}
+.prediction{stroke:#ffbe79;stroke-width:1.9;stroke-dasharray:4 5}
+.future{stroke:#8b9da1;stroke-dasharray:3 4}.futureLabel{fill:#ffbe79}
+.block{margin:20px 0 0;background:white;border:1px solid var(--line);border-radius:16px;padding:22px 26px 17px}
+h2{font-size:21px;letter-spacing:-.6px;line-height:1.3}
+.key{gap:18px;font-size:12px;color:var(--muted)}
+.key i{width:9px;height:9px;border-radius:2px}
+.key i,.track i{background:#128b76}
+.key span+span i,.track i+i{background:var(--peach)}
+.scroll{overflow-x:auto;margin:14px 0 0}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:14px}
+th,td{padding:11px 12px}
+th{color:var(--muted);font-size:12px;background:#f4f7f6;font-weight:600}
+th[aria-sort]{color:#006655}
+th button span{margin-left:3px}
+th button:hover,.asset:hover{color:var(--teal);text-decoration:underline}
+td{border-bottom:1px solid #e8eeed}
+td.num,.rankings th:nth-child(4),.rankings th:nth-child(5),.rankings th:nth-child(6),.rankings th:nth-child(n+8),.metrics :is(td,th):not(:first-child){text-align:right}
+.rankings :is(td,th):nth-child(7){text-align:center}
+.rankings tbody tr{cursor:pointer}
+.rankings tbody tr:hover{background:#f2f7f6}
+.rankings tbody tr.selected{background:#eaf6f1}
+.selected .rank{box-shadow:inset 3px 0 var(--teal);color:var(--teal)}
+.rank{font:12px ui-monospace,monospace;color:#73878d}
+.asset{text-align:left;display:block;line-height:1.3;font-weight:650}
+.asset small{display:block;color:var(--muted);font-weight:400;margin-top:3px;letter-spacing:.3px}
+.mentions{gap:10px}
+.mentions b{min-width:26px;font-weight:600}
+.track{display:flex;width:clamp(56px,7vw,102px);height:8px;border-radius:3px;overflow:hidden;background:#dde7e5}
+.num{font-size:14px}.forecast{font-weight:660}
+.positive{color:#00694f}.negative{color:#ae452f}.muted{color:#63797c}
+.direction{display:inline-block;min-width:76px;font-weight:600;font-size:12px;padding:4px 7px;border-radius:5px;background:#eaeeed}
+.direction.positive{background:#d8f5e8}.direction.negative{background:#ffebe3}
+.fine{margin:14px 0 0;font-size:12.5px}
+.sub{margin-top:4px}
+.metrics tbody tr:first-child{font-weight:600}
+details{border-top:1px solid var(--line);margin:16px 0 0;padding:14px 0 0}
+summary{font-weight:600;color:var(--teal);cursor:pointer;font-size:14px}
+details p{margin:10px 0}
+footer{margin:24px 0 38px;line-height:1.65}
+@media(max-width:990px){
+.focus{grid-template-columns:45% 55%;padding:23px}
+.numbers{gap:14px}.numbers>div+div{padding-left:13px}
+.legend{gap:9px;font-size:11px}.block{padding:18px}.move{font-size:12px}
+}
+@media(max-width:780px){
+.wrap{width:93%}.mast{height:61px;gap:8px}.brand{font-size:20px}
+time{font-size:11px}.tag{font-size:10px;padding:4px 6px}
+.headline{margin:22px 0 8px;flex-direction:column;align-items:stretch;gap:14px}
+nav button{flex:1}.focus{grid-template-columns:1fr;gap:20px;padding:21px 18px 12px}
+.primary h2{margin-bottom:11px}.primary{padding:0}.numbers strong{font-size:24px}
+.note{margin-top:8px;font-size:12px}.notice{margin:12px 0;font-size:12px}
+.block{margin:14px 0 0;padding:16px 14px}
+h2{font-size:18px}.key{gap:10px;font-size:11px}.blocktitle{align-items:center}
+.legend{margin-left:3px}.chart svg text{font-size:15px}
+th,td{padding:10px}.fine{font-size:12px}
+}
+@media(max-width:520px){
+.mast{flex-wrap:wrap;height:auto;padding:12px 0 9px;gap:3px}
+time{width:100%}
+.numbers strong{font-size:21px}.numbers{gap:18px}.primary h2{font-size:24px}
+.chart svg text{font-size:17px}.key i{margin-right:3px}.legend{font-size:10px}
+}
+@media print{
+@page{size:A4 landscape;margin:10mm}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact;zoom:.74}
+.wrap{width:100%}section[hidden]{display:block!important}
+.enhanced nav{display:none}.enhanced .fallback{display:block}section+section{break-before:page}
+.block,.focus{break-inside:avoid}.scroll{overflow:visible}
+}
+</style></head>
+    <body><header><div class="wrap mast">
+    <div class="brand"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
+    <path fill="#007a66" d="M0 25 5 12H12L7 25ZM10 25 18 3H25L17 25Z"/>
+    <path fill="#ee8953" d="M20 25 26 9H33L27 25Z"/></svg>Eastmark</div>
+    <div class="tag">Synthetic demo</div><time>18 Dec 2026 · 09:00 UTC</time></div></header>
+    <main class="wrap"><div class="headline"><div><div class="kicker">ASIA EQUITIES &nbsp; / &nbsp; 10-DAY WINDOW</div>
+    <h1>Sentiment monitor</h1></div><nav aria-label="Choose exchange"><button data-market="HKEX" aria-pressed="true">Hong Kong</button><button data-market="KRX" aria-pressed="false">South Korea</button></nav></div>
+    <div class="notice">All prices, posts and scores are fictional. Results only demonstrate how the pipeline works.</div>
+    <section id="HKEX">
+    <h2 class="fallback">Hong Kong · HKEX</h2>
+    <div class="panels" aria-live="polite">
+    <article class="focus" data-stock="0" >
+      <div class="primary">
+        <div class="eyebrow">1810.HK &nbsp; / &nbsp; HKD &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>Xiaomi</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>33.94</strong></div>
+          <div><small>Next close · estimate</small><strong>33.92 <span class="move negative">-0.06%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 11 social / 2 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">33.10</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">35.01</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">36.92</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">38.83</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 31.23 37 27.21 64 46.42 91 37.71 118 54.47 145 61.39 172 59.83 199 71.67 226 85.97 253 83.52 280 90.89 307 85.08 334 100.28 361 101.39 388 109.66 415 112.79 442 119.94 469 111.23 496 126.64 523 123.29 L523 142 Z"/><polyline points="10 31.23 37 27.21 64 46.42 91 37.71 118 54.47 145 61.39 172 59.83 199 71.67 226 85.97 253 83.52 280 90.89 307 85.08 334 100.28 361 101.39 388 109.66 415 112.79 442 119.94 469 111.23 496 126.64 523 123.29" class="real"/><circle cx="10" cy="28.80" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 38.17</title></circle><path class="prediction" d="M10 28.80 L37 35.48"/><circle cx="37" cy="35.48" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 37.87</title></circle><path class="prediction" d="M37 35.48 L64 32.79"/><circle cx="64" cy="32.79" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 37.99</title></circle><path class="prediction" d="M64 32.79 L91 39.89"/><circle cx="91" cy="39.89" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 37.67</title></circle><path class="prediction" d="M91 39.89 L118 34.18"/><circle cx="118" cy="34.18" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 37.93</title></circle><path class="prediction" d="M118 34.18 L145 55.44"/><circle cx="145" cy="55.44" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 36.98</title></circle><path class="prediction" d="M145 55.44 L172 64.13"/><circle cx="172" cy="64.13" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 36.59</title></circle><path class="prediction" d="M172 64.13 L199 60.61"/><circle cx="199" cy="60.61" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 36.75</title></circle><path class="prediction" d="M199 60.61 L226 72.71"/><circle cx="226" cy="72.71" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 36.20</title></circle><path class="prediction" d="M226 72.71 L253 81.27"/><circle cx="253" cy="81.27" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 35.82</title></circle><path class="prediction" d="M253 81.27 L280 85.95"/><circle cx="280" cy="85.95" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 35.61</title></circle><path class="prediction" d="M280 85.95 L307 91.92"/><circle cx="307" cy="91.92" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 35.34</title></circle><path class="prediction" d="M307 91.92 L334 86.72"/><circle cx="334" cy="86.72" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 35.58</title></circle><path class="prediction" d="M334 86.72 L361 96.26"/><circle cx="361" cy="96.26" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 35.15</title></circle><path class="prediction" d="M361 96.26 L388 101.44"/><circle cx="388" cy="101.44" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 34.92</title></circle><path class="prediction" d="M388 101.44 L415 113.03"/><circle cx="415" cy="113.03" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 34.40</title></circle><path class="prediction" d="M415 113.03 L442 111.82"/><circle cx="442" cy="111.82" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 34.45</title></circle><path class="prediction" d="M442 111.82 L469 124.42"/><circle cx="469" cy="124.42" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 33.89</title></circle><path class="prediction" d="M469 124.42 L496 112.93"/><circle cx="496" cy="112.93" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 34.40</title></circle><path class="prediction" d="M496 112.93 L523 128.79"/><circle cx="523" cy="128.79" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 33.69</title></circle><path class="prediction" d="M523 128.79 L550 123.73"/><circle cx="550" cy="123.73" r="4.5" fill="#ffbe79"><title>Next session · estimate 33.92</title></circle><circle cx="10" cy="31.23" r="2.5" fill="#66e1c1"><title>23 Nov · close 38.06</title></circle><circle cx="37" cy="27.21" r="2.5" fill="#66e1c1"><title>24 Nov · close 38.24</title></circle><circle cx="64" cy="46.42" r="2.5" fill="#66e1c1"><title>25 Nov · close 37.38</title></circle><circle cx="91" cy="37.71" r="2.5" fill="#66e1c1"><title>26 Nov · close 37.77</title></circle><circle cx="118" cy="54.47" r="2.5" fill="#66e1c1"><title>27 Nov · close 37.02</title></circle><circle cx="145" cy="61.39" r="2.5" fill="#66e1c1"><title>30 Nov · close 36.71</title></circle><circle cx="172" cy="59.83" r="2.5" fill="#66e1c1"><title>01 Dec · close 36.78</title></circle><circle cx="199" cy="71.67" r="2.5" fill="#66e1c1"><title>02 Dec · close 36.25</title></circle><circle cx="226" cy="85.97" r="2.5" fill="#66e1c1"><title>03 Dec · close 35.61</title></circle><circle cx="253" cy="83.52" r="2.5" fill="#66e1c1"><title>04 Dec · close 35.72</title></circle><circle cx="280" cy="90.89" r="2.5" fill="#66e1c1"><title>07 Dec · close 35.39</title></circle><circle cx="307" cy="85.08" r="2.5" fill="#66e1c1"><title>08 Dec · close 35.65</title></circle><circle cx="334" cy="100.28" r="2.5" fill="#66e1c1"><title>09 Dec · close 34.97</title></circle><circle cx="361" cy="101.39" r="2.5" fill="#66e1c1"><title>10 Dec · close 34.92</title></circle><circle cx="388" cy="109.66" r="2.5" fill="#66e1c1"><title>11 Dec · close 34.55</title></circle><circle cx="415" cy="112.79" r="2.5" fill="#66e1c1"><title>14 Dec · close 34.41</title></circle><circle cx="442" cy="119.94" r="2.5" fill="#66e1c1"><title>15 Dec · close 34.09</title></circle><circle cx="469" cy="111.23" r="2.5" fill="#66e1c1"><title>16 Dec · close 34.48</title></circle><circle cx="496" cy="126.64" r="2.5" fill="#66e1c1"><title>17 Dec · close 33.79</title></circle><circle cx="523" cy="123.29" r="4" fill="#66e1c1"><title>18 Dec · close 33.94</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="1" hidden>
+      <div class="primary">
+        <div class="eyebrow">3690.HK &nbsp; / &nbsp; HKD &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>Meituan</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>84.56</strong></div>
+          <div><small>Next close · estimate</small><strong>84.59 <span class="move positive">+0.04%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 7 social / 2 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">83.37</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">86.28</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">89.20</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">92.11</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 27.21 37 32.92 64 36.28 91 66.73 118 66.00 145 72.29 172 99.23 199 71.85 226 41.99 253 72.29 280 86.20 307 59.12 334 103.32 361 105.52 388 115.33 415 105.08 442 105.81 469 120.74 496 128.79 523 124.55 L523 142 Z"/><polyline points="10 27.21 37 32.92 64 36.28 91 66.73 118 66.00 145 72.29 172 99.23 199 71.85 226 41.99 253 72.29 280 86.20 307 59.12 334 103.32 361 105.52 388 115.33 415 105.08 442 105.81 469 120.74 496 128.79 523 124.55" class="real"/><circle cx="10" cy="34.30" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 90.73</title></circle><path class="prediction" d="M10 34.30 L37 32.36"/><circle cx="37" cy="32.36" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 90.86</title></circle><path class="prediction" d="M37 32.36 L64 29.20"/><circle cx="64" cy="29.20" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 91.07</title></circle><path class="prediction" d="M64 29.20 L91 37.65"/><circle cx="91" cy="37.65" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 90.50</title></circle><path class="prediction" d="M91 37.65 L118 63.14"/><circle cx="118" cy="63.14" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 88.76</title></circle><path class="prediction" d="M118 63.14 L145 69.83"/><circle cx="145" cy="69.83" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 88.30</title></circle><path class="prediction" d="M145 69.83 L172 73.30"/><circle cx="172" cy="73.30" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 88.06</title></circle><path class="prediction" d="M172 73.30 L199 101.35"/><circle cx="199" cy="101.35" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 86.15</title></circle><path class="prediction" d="M199 101.35 L226 75.71"/><circle cx="226" cy="75.71" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 87.90</title></circle><path class="prediction" d="M226 75.71 L253 47.59"/><circle cx="253" cy="47.59" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 89.82</title></circle><path class="prediction" d="M253 47.59 L280 66.40"/><circle cx="280" cy="66.40" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 88.53</title></circle><path class="prediction" d="M280 66.40 L307 86.21"/><circle cx="307" cy="86.21" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 87.18</title></circle><path class="prediction" d="M307 86.21 L334 64.39"/><circle cx="334" cy="64.39" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 88.67</title></circle><path class="prediction" d="M334 64.39 L361 101.64"/><circle cx="361" cy="101.64" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 86.13</title></circle><path class="prediction" d="M361 101.64 L388 113.00"/><circle cx="388" cy="113.00" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 85.35</title></circle><path class="prediction" d="M388 113.00 L415 106.51"/><circle cx="415" cy="106.51" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 85.79</title></circle><path class="prediction" d="M415 106.51 L442 104.40"/><circle cx="442" cy="104.40" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 85.94</title></circle><path class="prediction" d="M442 104.40 L469 107.90"/><circle cx="469" cy="107.90" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 85.70</title></circle><path class="prediction" d="M469 107.90 L496 124.89"/><circle cx="496" cy="124.89" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 84.54</title></circle><path class="prediction" d="M496 124.89 L523 124.18"/><circle cx="523" cy="124.18" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 84.59</title></circle><path class="prediction" d="M523 124.18 L550 124.05"/><circle cx="550" cy="124.05" r="4.5" fill="#ffbe79"><title>Next session · estimate 84.59</title></circle><circle cx="10" cy="27.21" r="2.5" fill="#66e1c1"><title>23 Nov · close 91.21</title></circle><circle cx="37" cy="32.92" r="2.5" fill="#66e1c1"><title>24 Nov · close 90.82</title></circle><circle cx="64" cy="36.28" r="2.5" fill="#66e1c1"><title>25 Nov · close 90.59</title></circle><circle cx="91" cy="66.73" r="2.5" fill="#66e1c1"><title>26 Nov · close 88.51</title></circle><circle cx="118" cy="66.00" r="2.5" fill="#66e1c1"><title>27 Nov · close 88.56</title></circle><circle cx="145" cy="72.29" r="2.5" fill="#66e1c1"><title>30 Nov · close 88.13</title></circle><circle cx="172" cy="99.23" r="2.5" fill="#66e1c1"><title>01 Dec · close 86.29</title></circle><circle cx="199" cy="71.85" r="2.5" fill="#66e1c1"><title>02 Dec · close 88.16</title></circle><circle cx="226" cy="41.99" r="2.5" fill="#66e1c1"><title>03 Dec · close 90.20</title></circle><circle cx="253" cy="72.29" r="2.5" fill="#66e1c1"><title>04 Dec · close 88.13</title></circle><circle cx="280" cy="86.20" r="2.5" fill="#66e1c1"><title>07 Dec · close 87.18</title></circle><circle cx="307" cy="59.12" r="2.5" fill="#66e1c1"><title>08 Dec · close 89.03</title></circle><circle cx="334" cy="103.32" r="2.5" fill="#66e1c1"><title>09 Dec · close 86.01</title></circle><circle cx="361" cy="105.52" r="2.5" fill="#66e1c1"><title>10 Dec · close 85.86</title></circle><circle cx="388" cy="115.33" r="2.5" fill="#66e1c1"><title>11 Dec · close 85.19</title></circle><circle cx="415" cy="105.08" r="2.5" fill="#66e1c1"><title>14 Dec · close 85.89</title></circle><circle cx="442" cy="105.81" r="2.5" fill="#66e1c1"><title>15 Dec · close 85.84</title></circle><circle cx="469" cy="120.74" r="2.5" fill="#66e1c1"><title>16 Dec · close 84.82</title></circle><circle cx="496" cy="128.79" r="2.5" fill="#66e1c1"><title>17 Dec · close 84.27</title></circle><circle cx="523" cy="124.55" r="4" fill="#66e1c1"><title>18 Dec · close 84.56</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="2" hidden>
+      <div class="primary">
+        <div class="eyebrow">0005.HK &nbsp; / &nbsp; HKD &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>HSBC Holdings</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>80.76</strong></div>
+          <div><small>Next close · estimate</small><strong>81.08 <span class="move positive">+0.40%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 3 social / 0 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">80.01</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">82.44</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">84.88</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">87.31</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 89.20 37 55.74 64 60.12 91 67.48 118 28.93 145 64.67 172 80.97 199 76.59 226 79.91 253 67.48 280 73.26 307 67.65 334 56.96 361 48.56 388 75.71 415 111.45 442 104.27 469 121.26 496 123.19 523 128.79 L523 142 Z"/><polyline points="10 89.20 37 55.74 64 60.12 91 67.48 118 28.93 145 64.67 172 80.97 199 76.59 226 79.91 253 67.48 280 73.26 307 67.65 334 56.96 361 48.56 388 75.71 415 111.45 442 104.27 469 121.26 496 123.19 523 128.79" class="real"/><circle cx="10" cy="66.98" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 84.29</title></circle><path class="prediction" d="M10 66.98 L37 92.28"/><circle cx="37" cy="92.28" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 82.84</title></circle><path class="prediction" d="M37 92.28 L64 62.81"/><circle cx="64" cy="62.81" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 84.53</title></circle><path class="prediction" d="M64 62.81 L91 58.98"/><circle cx="91" cy="58.98" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 84.74</title></circle><path class="prediction" d="M91 58.98 L118 69.41"/><circle cx="118" cy="69.41" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 84.15</title></circle><path class="prediction" d="M118 69.41 L145 27.21"/><circle cx="145" cy="27.21" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 86.56</title></circle><path class="prediction" d="M145 27.21 L172 67.02"/><circle cx="172" cy="67.02" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 84.29</title></circle><path class="prediction" d="M172 67.02 L199 80.06"/><circle cx="199" cy="80.06" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 83.54</title></circle><path class="prediction" d="M199 80.06 L226 82.16"/><circle cx="226" cy="82.16" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 83.42</title></circle><path class="prediction" d="M226 82.16 L253 75.44"/><circle cx="253" cy="75.44" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 83.81</title></circle><path class="prediction" d="M253 75.44 L280 65.08"/><circle cx="280" cy="65.08" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 84.40</title></circle><path class="prediction" d="M280 65.08 L307 74.30"/><circle cx="307" cy="74.30" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 83.87</title></circle><path class="prediction" d="M307 74.30 L334 73.86"/><circle cx="334" cy="73.86" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 83.90</title></circle><path class="prediction" d="M334 73.86 L361 54.23"/><circle cx="361" cy="54.23" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 85.02</title></circle><path class="prediction" d="M361 54.23 L388 60.35"/><circle cx="388" cy="60.35" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 84.67</title></circle><path class="prediction" d="M388 60.35 L415 79.11"/><circle cx="415" cy="79.11" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 83.60</title></circle><path class="prediction" d="M415 79.11 L442 112.89"/><circle cx="442" cy="112.89" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 81.67</title></circle><path class="prediction" d="M442 112.89 L469 104.11"/><circle cx="469" cy="104.11" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 82.17</title></circle><path class="prediction" d="M469 104.11 L496 120.34"/><circle cx="496" cy="120.34" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 81.24</title></circle><path class="prediction" d="M496 120.34 L523 126.62"/><circle cx="523" cy="126.62" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 80.88</title></circle><path class="prediction" d="M523 126.62 L550 123.20"/><circle cx="550" cy="123.20" r="4.5" fill="#ffbe79"><title>Next session · estimate 81.08</title></circle><circle cx="10" cy="89.20" r="2.5" fill="#66e1c1"><title>23 Nov · close 83.02</title></circle><circle cx="37" cy="55.74" r="2.5" fill="#66e1c1"><title>24 Nov · close 84.93</title></circle><circle cx="64" cy="60.12" r="2.5" fill="#66e1c1"><title>25 Nov · close 84.68</title></circle><circle cx="91" cy="67.48" r="2.5" fill="#66e1c1"><title>26 Nov · close 84.26</title></circle><circle cx="118" cy="28.93" r="2.5" fill="#66e1c1"><title>27 Nov · close 86.46</title></circle><circle cx="145" cy="64.67" r="2.5" fill="#66e1c1"><title>30 Nov · close 84.42</title></circle><circle cx="172" cy="80.97" r="2.5" fill="#66e1c1"><title>01 Dec · close 83.49</title></circle><circle cx="199" cy="76.59" r="2.5" fill="#66e1c1"><title>02 Dec · close 83.74</title></circle><circle cx="226" cy="79.91" r="2.5" fill="#66e1c1"><title>03 Dec · close 83.55</title></circle><circle cx="253" cy="67.48" r="2.5" fill="#66e1c1"><title>04 Dec · close 84.26</title></circle><circle cx="280" cy="73.26" r="2.5" fill="#66e1c1"><title>07 Dec · close 83.93</title></circle><circle cx="307" cy="67.65" r="2.5" fill="#66e1c1"><title>08 Dec · close 84.25</title></circle><circle cx="334" cy="56.96" r="2.5" fill="#66e1c1"><title>09 Dec · close 84.86</title></circle><circle cx="361" cy="48.56" r="2.5" fill="#66e1c1"><title>10 Dec · close 85.34</title></circle><circle cx="388" cy="75.71" r="2.5" fill="#66e1c1"><title>11 Dec · close 83.79</title></circle><circle cx="415" cy="111.45" r="2.5" fill="#66e1c1"><title>14 Dec · close 81.75</title></circle><circle cx="442" cy="104.27" r="2.5" fill="#66e1c1"><title>15 Dec · close 82.16</title></circle><circle cx="469" cy="121.26" r="2.5" fill="#66e1c1"><title>16 Dec · close 81.19</title></circle><circle cx="496" cy="123.19" r="2.5" fill="#66e1c1"><title>17 Dec · close 81.08</title></circle><circle cx="523" cy="128.79" r="4" fill="#66e1c1"><title>18 Dec · close 80.76</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="3" hidden>
+      <div class="primary">
+        <div class="eyebrow">9988.HK &nbsp; / &nbsp; HKD &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>Alibaba Group</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>123.61</strong></div>
+          <div><small>Next close · estimate</small><strong>124.05 <span class="move positive">+0.36%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 3 social / 2 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">119.24</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">123.94</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">128.64</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">133.35</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 116.75 37 124.10 64 124.37 91 122.55 118 112.30 145 118.02 172 106.68 199 98.97 226 65.94 253 60.50 280 52.88 307 56.15 334 42.36 361 36.82 388 36.28 415 27.21 442 42.45 469 66.22 496 77.74 523 102.32 L523 142 Z"/><polyline points="10 116.75 37 124.10 64 124.37 91 122.55 118 112.30 145 118.02 172 106.68 199 98.97 226 65.94 253 60.50 280 52.88 307 56.15 334 42.36 361 36.82 388 36.28 415 27.21 442 42.45 469 66.22 496 77.74 523 102.32" class="real"/><circle cx="10" cy="100.17" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 123.85</title></circle><path class="prediction" d="M10 100.17 L37 117.82"/><circle cx="37" cy="117.82" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 121.90</title></circle><path class="prediction" d="M37 117.82 L64 124.23"/><circle cx="64" cy="124.23" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 121.20</title></circle><path class="prediction" d="M64 124.23 L91 128.79"/><circle cx="91" cy="128.79" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 120.69</title></circle><path class="prediction" d="M91 128.79 L118 119.67"/><circle cx="118" cy="119.67" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 121.70</title></circle><path class="prediction" d="M118 119.67 L145 109.56"/><circle cx="145" cy="109.56" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 122.81</title></circle><path class="prediction" d="M145 109.56 L172 121.82"/><circle cx="172" cy="121.82" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 121.46</title></circle><path class="prediction" d="M172 121.82 L199 109.66"/><circle cx="199" cy="109.66" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 122.80</title></circle><path class="prediction" d="M199 109.66 L226 102.61"/><circle cx="226" cy="102.61" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 123.58</title></circle><path class="prediction" d="M226 102.61 L253 70.04"/><circle cx="253" cy="70.04" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 127.17</title></circle><path class="prediction" d="M253 70.04 L280 58.76"/><circle cx="280" cy="58.76" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 128.41</title></circle><path class="prediction" d="M280 58.76 L307 51.70"/><circle cx="307" cy="51.70" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 129.19</title></circle><path class="prediction" d="M307 51.70 L334 60.62"/><circle cx="334" cy="60.62" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 128.21</title></circle><path class="prediction" d="M334 60.62 L361 43.89"/><circle cx="361" cy="43.89" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 130.05</title></circle><path class="prediction" d="M361 43.89 L388 42.85"/><circle cx="388" cy="42.85" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 130.17</title></circle><path class="prediction" d="M388 42.85 L415 30.63"/><circle cx="415" cy="30.63" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 131.51</title></circle><path class="prediction" d="M415 30.63 L442 32.20"/><circle cx="442" cy="32.20" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 131.34</title></circle><path class="prediction" d="M442 32.20 L469 44.31"/><circle cx="469" cy="44.31" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 130.01</title></circle><path class="prediction" d="M469 44.31 L496 68.78"/><circle cx="496" cy="68.78" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 127.31</title></circle><path class="prediction" d="M496 68.78 L523 76.93"/><circle cx="523" cy="76.93" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 126.41</title></circle><path class="prediction" d="M523 76.93 L550 98.31"/><circle cx="550" cy="98.31" r="4.5" fill="#ffbe79"><title>Next session · estimate 124.05</title></circle><circle cx="10" cy="116.75" r="2.5" fill="#66e1c1"><title>23 Nov · close 122.02</title></circle><circle cx="37" cy="124.10" r="2.5" fill="#66e1c1"><title>24 Nov · close 121.21</title></circle><circle cx="64" cy="124.37" r="2.5" fill="#66e1c1"><title>25 Nov · close 121.18</title></circle><circle cx="91" cy="122.55" r="2.5" fill="#66e1c1"><title>26 Nov · close 121.38</title></circle><circle cx="118" cy="112.30" r="2.5" fill="#66e1c1"><title>27 Nov · close 122.51</title></circle><circle cx="145" cy="118.02" r="2.5" fill="#66e1c1"><title>30 Nov · close 121.88</title></circle><circle cx="172" cy="106.68" r="2.5" fill="#66e1c1"><title>01 Dec · close 123.13</title></circle><circle cx="199" cy="98.97" r="2.5" fill="#66e1c1"><title>02 Dec · close 123.98</title></circle><circle cx="226" cy="65.94" r="2.5" fill="#66e1c1"><title>03 Dec · close 127.62</title></circle><circle cx="253" cy="60.50" r="2.5" fill="#66e1c1"><title>04 Dec · close 128.22</title></circle><circle cx="280" cy="52.88" r="2.5" fill="#66e1c1"><title>07 Dec · close 129.06</title></circle><circle cx="307" cy="56.15" r="2.5" fill="#66e1c1"><title>08 Dec · close 128.70</title></circle><circle cx="334" cy="42.36" r="2.5" fill="#66e1c1"><title>09 Dec · close 130.22</title></circle><circle cx="361" cy="36.82" r="2.5" fill="#66e1c1"><title>10 Dec · close 130.83</title></circle><circle cx="388" cy="36.28" r="2.5" fill="#66e1c1"><title>11 Dec · close 130.89</title></circle><circle cx="415" cy="27.21" r="2.5" fill="#66e1c1"><title>14 Dec · close 131.89</title></circle><circle cx="442" cy="42.45" r="2.5" fill="#66e1c1"><title>15 Dec · close 130.21</title></circle><circle cx="469" cy="66.22" r="2.5" fill="#66e1c1"><title>16 Dec · close 127.59</title></circle><circle cx="496" cy="77.74" r="2.5" fill="#66e1c1"><title>17 Dec · close 126.32</title></circle><circle cx="523" cy="102.32" r="4" fill="#66e1c1"><title>18 Dec · close 123.61</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="4" hidden>
+      <div class="primary">
+        <div class="eyebrow">0700.HK &nbsp; / &nbsp; HKD &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>Tencent Holdings</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>415.02</strong></div>
+          <div><small>Next close · estimate</small><strong>413.23 <span class="move negative">-0.43%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 3 social / 2 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">357.79</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">379.06</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">400.33</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">421.60</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 118.96 37 109.69 64 94.51 91 92.78 118 105.54 145 97.86 172 99.54 199 100.40 226 97.88 253 72.38 280 83.17 307 88.35 334 79.88 361 62.89 388 49.07 415 56.89 442 41.59 469 33.48 496 41.27 523 27.21 L523 142 Z"/><polyline points="10 118.96 37 109.69 64 94.51 91 92.78 118 105.54 145 97.86 172 99.54 199 100.40 226 97.88 253 72.38 280 83.17 307 88.35 334 79.88 361 62.89 388 49.07 415 56.89 442 41.59 469 33.48 496 41.27 523 27.21" class="real"/><circle cx="10" cy="128.79" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 364.38</title></circle><path class="prediction" d="M10 128.79 L37 118.79"/><circle cx="37" cy="118.79" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 369.36</title></circle><path class="prediction" d="M37 118.79 L64 111.25"/><circle cx="64" cy="111.25" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 373.12</title></circle><path class="prediction" d="M64 111.25 L91 92.79"/><circle cx="91" cy="92.79" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 382.32</title></circle><path class="prediction" d="M91 92.79 L118 92.14"/><circle cx="118" cy="92.14" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 382.65</title></circle><path class="prediction" d="M118 92.14 L145 108.67"/><circle cx="145" cy="108.67" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 374.41</title></circle><path class="prediction" d="M145 108.67 L172 97.71"/><circle cx="172" cy="97.71" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 379.87</title></circle><path class="prediction" d="M172 97.71 L199 102.42"/><circle cx="199" cy="102.42" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 377.52</title></circle><path class="prediction" d="M199 102.42 L226 102.47"/><circle cx="226" cy="102.47" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 377.50</title></circle><path class="prediction" d="M226 102.47 L253 96.73"/><circle cx="253" cy="96.73" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 380.36</title></circle><path class="prediction" d="M253 96.73 L280 76.08"/><circle cx="280" cy="76.08" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 390.66</title></circle><path class="prediction" d="M280 76.08 L307 83.91"/><circle cx="307" cy="83.91" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 386.75</title></circle><path class="prediction" d="M307 83.91 L334 86.87"/><circle cx="334" cy="86.87" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 385.27</title></circle><path class="prediction" d="M334 86.87 L361 79.26"/><circle cx="361" cy="79.26" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 389.07</title></circle><path class="prediction" d="M361 79.26 L388 68.35"/><circle cx="388" cy="68.35" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 394.51</title></circle><path class="prediction" d="M388 68.35 L415 51.44"/><circle cx="415" cy="51.44" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 402.94</title></circle><path class="prediction" d="M415 51.44 L442 58.58"/><circle cx="442" cy="58.58" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 399.38</title></circle><path class="prediction" d="M442 58.58 L469 44.36"/><circle cx="469" cy="44.36" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 406.47</title></circle><path class="prediction" d="M469 44.36 L496 31.76"/><circle cx="496" cy="31.76" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 412.75</title></circle><path class="prediction" d="M496 31.76 L523 39.81"/><circle cx="523" cy="39.81" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 408.73</title></circle><path class="prediction" d="M523 39.81 L550 30.80"/><circle cx="550" cy="30.80" r="4.5" fill="#ffbe79"><title>Next session · estimate 413.23</title></circle><circle cx="10" cy="118.96" r="2.5" fill="#66e1c1"><title>23 Nov · close 369.28</title></circle><circle cx="37" cy="109.69" r="2.5" fill="#66e1c1"><title>24 Nov · close 373.90</title></circle><circle cx="64" cy="94.51" r="2.5" fill="#66e1c1"><title>25 Nov · close 381.47</title></circle><circle cx="91" cy="92.78" r="2.5" fill="#66e1c1"><title>26 Nov · close 382.33</title></circle><circle cx="118" cy="105.54" r="2.5" fill="#66e1c1"><title>27 Nov · close 375.97</title></circle><circle cx="145" cy="97.86" r="2.5" fill="#66e1c1"><title>30 Nov · close 379.80</title></circle><circle cx="172" cy="99.54" r="2.5" fill="#66e1c1"><title>01 Dec · close 378.96</title></circle><circle cx="199" cy="100.40" r="2.5" fill="#66e1c1"><title>02 Dec · close 378.53</title></circle><circle cx="226" cy="97.88" r="2.5" fill="#66e1c1"><title>03 Dec · close 379.79</title></circle><circle cx="253" cy="72.38" r="2.5" fill="#66e1c1"><title>04 Dec · close 392.50</title></circle><circle cx="280" cy="83.17" r="2.5" fill="#66e1c1"><title>07 Dec · close 387.12</title></circle><circle cx="307" cy="88.35" r="2.5" fill="#66e1c1"><title>08 Dec · close 384.54</title></circle><circle cx="334" cy="79.88" r="2.5" fill="#66e1c1"><title>09 Dec · close 388.76</title></circle><circle cx="361" cy="62.89" r="2.5" fill="#66e1c1"><title>10 Dec · close 397.23</title></circle><circle cx="388" cy="49.07" r="2.5" fill="#66e1c1"><title>11 Dec · close 404.12</title></circle><circle cx="415" cy="56.89" r="2.5" fill="#66e1c1"><title>14 Dec · close 400.22</title></circle><circle cx="442" cy="41.59" r="2.5" fill="#66e1c1"><title>15 Dec · close 407.85</title></circle><circle cx="469" cy="33.48" r="2.5" fill="#66e1c1"><title>16 Dec · close 411.89</title></circle><circle cx="496" cy="41.27" r="2.5" fill="#66e1c1"><title>17 Dec · close 408.01</title></circle><circle cx="523" cy="27.21" r="4" fill="#66e1c1"><title>18 Dec · close 415.02</title></circle></svg>
+      </div>
+    </article></div>
+    <div class="block">
+      <div class="blocktitle"><h2>Stock rankings</h2><div class="key">
+      <span><i></i>LIHKG</span><span><i></i>Telegram</span></div></div>
+      <div class="scroll">
+      <table class="rankings"><thead><tr><th>#</th><th>Company</th>
+      <th aria-sort="descending"><button data-sort="posts">Social posts <span>↓</span></button></th>
+      <th><button data-sort="score">Sentiment <span>↕</span></button></th><th>Close</th>
+      <th>Next close</th><th><button data-sort="move">Direction <span>↕</span></button></th>
+      <th>Support</th><th>Resistance</th></tr></thead>
+      <tbody>
+    <tr data-key="0" data-posts="79" data-score="-0.026346036036036042" data-move="0"
+        data-change="-0.0005727620280020537" class="selected">
+      <td class="rank">01</td>
+      <td><button class="asset" aria-pressed="true">Xiaomi
+          <small>1810.HK</small></button></td>
+      <td><div class="mentions" title="LIHKG 42 · Telegram 37 · Exa 9"><b>79</b>
+          <span class="track"><i style="width:53.2%"></i><i style="width:46.8%"></i></span></div></td>
+      <td class="num negative">-0.03</td>
+      <td class="num">33.94</td>
+      <td class="num forecast">33.92</td>
+      <td><span class="direction negative">↘ Down</span></td>
+      <td class="num">33.55</td>
+      <td class="num">38.88</td>
+    </tr>
+    <tr data-key="1" data-posts="63" data-score="0.09181871656271656" data-move="2"
+        data-change="0.0004046519370091042" class="">
+      <td class="rank">02</td>
+      <td><button class="asset" aria-pressed="false">Meituan
+          <small>3690.HK</small></button></td>
+      <td><div class="mentions" title="LIHKG 37 · Telegram 26 · Exa 8"><b>63</b>
+          <span class="track"><i style="width:46.8%"></i><i style="width:32.9%"></i></span></div></td>
+      <td class="num positive">+0.09</td>
+      <td class="num">84.56</td>
+      <td class="num forecast">84.59</td>
+      <td><span class="direction positive">↗ Up</span></td>
+      <td class="num">82.96</td>
+      <td class="num">92.64</td>
+    </tr>
+    <tr data-key="2" data-posts="57" data-score="0.022549627777777772" data-move="2"
+        data-change="0.003954241836174474" class="">
+      <td class="rank">03</td>
+      <td><button class="asset" aria-pressed="false">HSBC Holdings
+          <small>0005.HK</small></button></td>
+      <td><div class="mentions" title="LIHKG 27 · Telegram 30 · Exa 8"><b>57</b>
+          <span class="track"><i style="width:34.2%"></i><i style="width:38.0%"></i></span></div></td>
+      <td class="num positive">+0.02</td>
+      <td class="num">80.76</td>
+      <td class="num forecast">81.08</td>
+      <td><span class="direction positive">↗ Up</span></td>
+      <td class="num">80.28</td>
+      <td class="num">87.20</td>
+    </tr>
+    <tr data-key="3" data-posts="49" data-score="0.012434619175027856" data-move="2"
+        data-change="0.003574875655293038" class="">
+      <td class="rank">04</td>
+      <td><button class="asset" aria-pressed="false">Alibaba Group
+          <small>9988.HK</small></button></td>
+      <td><div class="mentions" title="LIHKG 26 · Telegram 23 · Exa 10"><b>49</b>
+          <span class="track"><i style="width:32.9%"></i><i style="width:29.1%"></i></span></div></td>
+      <td class="num positive">+0.01</td>
+      <td class="num">123.61</td>
+      <td class="num forecast">124.05</td>
+      <td><span class="direction positive">↗ Up</span></td>
+      <td class="num">119.27</td>
+      <td class="num">133.78</td>
+    </tr>
+    <tr data-key="4" data-posts="37" data-score="-0.049156953594771256" data-move="0"
+        data-change="-0.004314847580715464" class="">
+      <td class="rank">05</td>
+      <td><button class="asset" aria-pressed="false">Tencent Holdings
+          <small>0700.HK</small></button></td>
+      <td><div class="mentions" title="LIHKG 17 · Telegram 20 · Exa 9"><b>37</b>
+          <span class="track"><i style="width:21.5%"></i><i style="width:25.3%"></i></span></div></td>
+      <td class="num negative">-0.05</td>
+      <td class="num">415.02</td>
+      <td class="num forecast">413.23</td>
+      <td><span class="direction negative">↘ Down</span></td>
+      <td class="num">360.95</td>
+      <td class="num">420.26</td>
+    </tr></tbody></table></div>
+      <div class="fine">Select a company to change the chart. Social posts exclude news. Sentiment ranges from −1 to +1.
+      Prices in HKD. Position field set to none for research.</div>
+      
+    </div>
+    <div class="block"><h2>Walk-forward results</h2><div class="sub">81 test dates · 405 forecasts · 405 with text</div>
+    <div class="scroll"><table class="metrics"><thead><tr><th>Model</th><th>MAE · HKD</th>
+    <th>RMSE · HKD</th><th>MAE · bp</th><th>Direction hit rate</th></tr></thead>
+    <tbody><tr><td>Prices + sentiment</td><td>1.61</td><td>2.69</td>
+                      <td>110.7</td><td>53.8%</td></tr><tr><td>Prices only</td><td>1.62</td><td>2.68</td>
+                      <td>112.1</td><td>50.1%</td></tr><tr><td>Unchanged close</td><td>1.61</td><td>2.62</td>
+                      <td>110.8</td><td>0.2%</td></tr></tbody></table></div>
+    <p class="fine">The sentiment model’s average absolute error was 0.14 basis points lower
+    than the unchanged-close baseline. Lower error is better. A flat call counts as correct only on a flat day.</p><details><summary>Source coverage and scores</summary>
+    <p>Each count covers ten calendar days. Queued items arrived after the model cutoff and wait for a later session.</p>
+    <div class="scroll"><table class="metrics"><thead><tr><th>Symbol</th><th>LIHKG</th>
+    <th>Telegram</th><th>Exa</th><th>Queued</th><th>Forum tone</th><th>Telegram tone</th><th>News tone</th>
+    </tr></thead><tbody><tr><td>1810.HK</td><td>42</td><td>37</td><td>9</td><td>0</td><td>+0.06</td><td>-0.10</td><td>-0.04</td></tr><tr><td>3690.HK</td><td>37</td><td>26</td><td>8</td><td>0</td><td>+0.19</td><td>+0.09</td><td>+0.00</td></tr><tr><td>0005.HK</td><td>27</td><td>30</td><td>8</td><td>0</td><td>+0.12</td><td>+0.03</td><td>-0.08</td></tr><tr><td>9988.HK</td><td>26</td><td>23</td><td>10</td><td>0</td><td>-0.09</td><td>+0.07</td><td>+0.06</td></tr><tr><td>0700.HK</td><td>17</td><td>20</td><td>9</td><td>0</td><td>-0.12</td><td>+0.11</td><td>-0.14</td></tr></tbody></table></div></details></div>
+    </section>
+    <section id="KRX">
+    <h2 class="fallback">South Korea · KRX</h2>
+    <div class="panels" aria-live="polite">
+    <article class="focus" data-stock="0" >
+      <div class="primary">
+        <div class="eyebrow">373220.KS &nbsp; / &nbsp; KRW &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>LG Energy Solution</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>308,536</strong></div>
+          <div><small>Next close · estimate</small><strong>307,738 <span class="move negative">-0.26%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 9 social / 0 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">300,940</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">306,511</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">312,083</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">317,655</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 44.74 37 70.85 64 103.20 91 111.86 118 81.97 145 92.60 172 27.21 199 53.92 226 67.88 253 42.54 280 80.44 307 104.14 334 91.91 361 93.26 388 95.79 415 93.38 442 96.95 469 125.53 496 115.42 523 83.83 L523 142 Z"/><polyline points="10 44.74 37 70.85 64 103.20 91 111.86 118 81.97 145 92.60 172 27.21 199 53.92 226 67.88 253 42.54 280 80.44 307 104.14 334 91.91 361 93.26 388 95.79 415 93.38 442 96.95 469 125.53 496 115.42 523 83.83" class="real"/><circle cx="10" cy="34.64" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 314,959</title></circle><path class="prediction" d="M10 34.64 L37 48.75"/><circle cx="37" cy="48.75" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 313,116</title></circle><path class="prediction" d="M37 48.75 L64 73.13"/><circle cx="64" cy="73.13" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 309,933</title></circle><path class="prediction" d="M64 73.13 L91 100.80"/><circle cx="91" cy="100.80" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 306,319</title></circle><path class="prediction" d="M91 100.80 L118 107.45"/><circle cx="118" cy="107.45" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 305,451</title></circle><path class="prediction" d="M118 107.45 L145 85.61"/><circle cx="145" cy="85.61" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 308,303</title></circle><path class="prediction" d="M145 85.61 L172 94.57"/><circle cx="172" cy="94.57" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 307,133</title></circle><path class="prediction" d="M172 94.57 L199 27.40"/><circle cx="199" cy="27.40" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 315,905</title></circle><path class="prediction" d="M199 27.40 L226 58.30"/><circle cx="226" cy="58.30" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 311,870</title></circle><path class="prediction" d="M226 58.30 L253 70.24"/><circle cx="253" cy="70.24" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 310,310</title></circle><path class="prediction" d="M253 70.24 L280 38.89"/><circle cx="280" cy="38.89" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 314,405</title></circle><path class="prediction" d="M280 38.89 L307 76.89"/><circle cx="307" cy="76.89" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 309,442</title></circle><path class="prediction" d="M307 76.89 L334 98.71"/><circle cx="334" cy="98.71" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 306,592</title></circle><path class="prediction" d="M334 98.71 L361 87.57"/><circle cx="361" cy="87.57" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 308,048</title></circle><path class="prediction" d="M361 87.57 L388 85.94"/><circle cx="388" cy="85.94" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 308,260</title></circle><path class="prediction" d="M388 85.94 L415 88.24"/><circle cx="415" cy="88.24" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 307,960</title></circle><path class="prediction" d="M415 88.24 L442 97.32"/><circle cx="442" cy="97.32" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 306,774</title></circle><path class="prediction" d="M442 97.32 L469 97.62"/><circle cx="469" cy="97.62" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 306,735</title></circle><path class="prediction" d="M469 97.62 L496 128.79"/><circle cx="496" cy="128.79" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 302,664</title></circle><path class="prediction" d="M496 128.79 L523 118.08"/><circle cx="523" cy="118.08" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 304,063</title></circle><path class="prediction" d="M523 118.08 L550 89.94"/><circle cx="550" cy="89.94" r="4.5" fill="#ffbe79"><title>Next session · estimate 307,738</title></circle><circle cx="10" cy="44.74" r="2.5" fill="#66e1c1"><title>23 Nov · close 313,640</title></circle><circle cx="37" cy="70.85" r="2.5" fill="#66e1c1"><title>24 Nov · close 310,231</title></circle><circle cx="64" cy="103.20" r="2.5" fill="#66e1c1"><title>25 Nov · close 306,006</title></circle><circle cx="91" cy="111.86" r="2.5" fill="#66e1c1"><title>26 Nov · close 304,876</title></circle><circle cx="118" cy="81.97" r="2.5" fill="#66e1c1"><title>27 Nov · close 308,778</title></circle><circle cx="145" cy="92.60" r="2.5" fill="#66e1c1"><title>30 Nov · close 307,391</title></circle><circle cx="172" cy="27.21" r="2.5" fill="#66e1c1"><title>01 Dec · close 315,930</title></circle><circle cx="199" cy="53.92" r="2.5" fill="#66e1c1"><title>02 Dec · close 312,442</title></circle><circle cx="226" cy="67.88" r="2.5" fill="#66e1c1"><title>03 Dec · close 310,618</title></circle><circle cx="253" cy="42.54" r="2.5" fill="#66e1c1"><title>04 Dec · close 313,927</title></circle><circle cx="280" cy="80.44" r="2.5" fill="#66e1c1"><title>07 Dec · close 308,978</title></circle><circle cx="307" cy="104.14" r="2.5" fill="#66e1c1"><title>08 Dec · close 305,884</title></circle><circle cx="334" cy="91.91" r="2.5" fill="#66e1c1"><title>09 Dec · close 307,480</title></circle><circle cx="361" cy="93.26" r="2.5" fill="#66e1c1"><title>10 Dec · close 307,304</title></circle><circle cx="388" cy="95.79" r="2.5" fill="#66e1c1"><title>11 Dec · close 306,974</title></circle><circle cx="415" cy="93.38" r="2.5" fill="#66e1c1"><title>14 Dec · close 307,288</title></circle><circle cx="442" cy="96.95" r="2.5" fill="#66e1c1"><title>15 Dec · close 306,823</title></circle><circle cx="469" cy="125.53" r="2.5" fill="#66e1c1"><title>16 Dec · close 303,090</title></circle><circle cx="496" cy="115.42" r="2.5" fill="#66e1c1"><title>17 Dec · close 304,411</title></circle><circle cx="523" cy="83.83" r="4" fill="#66e1c1"><title>18 Dec · close 308,536</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="1" hidden>
+      <div class="primary">
+        <div class="eyebrow">005380.KS &nbsp; / &nbsp; KRW &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>Hyundai Motor</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>183,589</strong></div>
+          <div><small>Next close · estimate</small><strong>183,420 <span class="move negative">-0.09%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 7 social / 2 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">179,663</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">185,774</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">191,885</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">197,997</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 32.75 37 55.24 64 35.18 91 42.55 118 39.06 145 28.63 172 31.46 199 40.14 226 34.59 253 74.40 280 73.36 307 88.86 334 91.48 361 71.96 388 91.81 415 89.73 442 103.45 469 114.71 496 123.16 523 114.59 L523 142 Z"/><polyline points="10 32.75 37 55.24 64 35.18 91 42.55 118 39.06 145 28.63 172 31.46 199 40.14 226 34.59 253 74.40 280 73.36 307 88.86 334 91.48 361 71.96 388 91.81 415 89.73 442 103.45 469 114.71 496 123.16 523 114.59" class="real"/><circle cx="10" cy="36.77" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 194,736</title></circle><path class="prediction" d="M10 36.77 L37 27.21"/><circle cx="37" cy="27.21" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 196,105</title></circle><path class="prediction" d="M37 27.21 L64 58.14"/><circle cx="64" cy="58.14" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 191,674</title></circle><path class="prediction" d="M64 58.14 L91 35.38"/><circle cx="91" cy="35.38" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 194,934</title></circle><path class="prediction" d="M91 35.38 L118 44.01"/><circle cx="118" cy="44.01" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 193,698</title></circle><path class="prediction" d="M118 44.01 L145 37.07"/><circle cx="145" cy="37.07" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 194,693</title></circle><path class="prediction" d="M145 37.07 L172 30.08"/><circle cx="172" cy="30.08" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 195,693</title></circle><path class="prediction" d="M172 30.08 L199 27.32"/><circle cx="199" cy="27.32" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 196,089</title></circle><path class="prediction" d="M199 27.32 L226 44.09"/><circle cx="226" cy="44.09" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 193,687</title></circle><path class="prediction" d="M226 44.09 L253 36.88"/><circle cx="253" cy="36.88" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 194,720</title></circle><path class="prediction" d="M253 36.88 L280 77.55"/><circle cx="280" cy="77.55" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 188,895</title></circle><path class="prediction" d="M280 77.55 L307 78.32"/><circle cx="307" cy="78.32" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 188,784</title></circle><path class="prediction" d="M307 78.32 L334 90.56"/><circle cx="334" cy="90.56" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 187,031</title></circle><path class="prediction" d="M334 90.56 L361 86.21"/><circle cx="361" cy="86.21" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 187,654</title></circle><path class="prediction" d="M361 86.21 L388 69.32"/><circle cx="388" cy="69.32" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 190,072</title></circle><path class="prediction" d="M388 69.32 L415 94.04"/><circle cx="415" cy="94.04" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 186,532</title></circle><path class="prediction" d="M415 94.04 L442 89.51"/><circle cx="442" cy="89.51" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 187,182</title></circle><path class="prediction" d="M442 89.51 L469 106.39"/><circle cx="469" cy="106.39" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 184,763</title></circle><path class="prediction" d="M469 106.39 L496 119.16"/><circle cx="496" cy="119.16" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 182,934</title></circle><path class="prediction" d="M496 119.16 L523 128.79"/><circle cx="523" cy="128.79" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 181,554</title></circle><path class="prediction" d="M523 128.79 L550 115.77"/><circle cx="550" cy="115.77" r="4.5" fill="#ffbe79"><title>Next session · estimate 183,420</title></circle><circle cx="10" cy="32.75" r="2.5" fill="#66e1c1"><title>23 Nov · close 195,311</title></circle><circle cx="37" cy="55.24" r="2.5" fill="#66e1c1"><title>24 Nov · close 192,090</title></circle><circle cx="64" cy="35.18" r="2.5" fill="#66e1c1"><title>25 Nov · close 194,963</title></circle><circle cx="91" cy="42.55" r="2.5" fill="#66e1c1"><title>26 Nov · close 193,907</title></circle><circle cx="118" cy="39.06" r="2.5" fill="#66e1c1"><title>27 Nov · close 194,407</title></circle><circle cx="145" cy="28.63" r="2.5" fill="#66e1c1"><title>30 Nov · close 195,901</title></circle><circle cx="172" cy="31.46" r="2.5" fill="#66e1c1"><title>01 Dec · close 195,496</title></circle><circle cx="199" cy="40.14" r="2.5" fill="#66e1c1"><title>02 Dec · close 194,253</title></circle><circle cx="226" cy="34.59" r="2.5" fill="#66e1c1"><title>03 Dec · close 195,047</title></circle><circle cx="253" cy="74.40" r="2.5" fill="#66e1c1"><title>04 Dec · close 189,345</title></circle><circle cx="280" cy="73.36" r="2.5" fill="#66e1c1"><title>07 Dec · close 189,494</title></circle><circle cx="307" cy="88.86" r="2.5" fill="#66e1c1"><title>08 Dec · close 187,274</title></circle><circle cx="334" cy="91.48" r="2.5" fill="#66e1c1"><title>09 Dec · close 186,899</title></circle><circle cx="361" cy="71.96" r="2.5" fill="#66e1c1"><title>10 Dec · close 189,695</title></circle><circle cx="388" cy="91.81" r="2.5" fill="#66e1c1"><title>11 Dec · close 186,851</title></circle><circle cx="415" cy="89.73" r="2.5" fill="#66e1c1"><title>14 Dec · close 187,149</title></circle><circle cx="442" cy="103.45" r="2.5" fill="#66e1c1"><title>15 Dec · close 185,184</title></circle><circle cx="469" cy="114.71" r="2.5" fill="#66e1c1"><title>16 Dec · close 183,571</title></circle><circle cx="496" cy="123.16" r="2.5" fill="#66e1c1"><title>17 Dec · close 182,362</title></circle><circle cx="523" cy="114.59" r="4" fill="#66e1c1"><title>18 Dec · close 183,589</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="2" hidden>
+      <div class="primary">
+        <div class="eyebrow">000270.KS &nbsp; / &nbsp; KRW &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>Kia</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>104,624</strong></div>
+          <div><small>Next close · estimate</small><strong>104,755 <span class="move positive">+0.13%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 10 social / 2 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">95,403</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">98,879</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">102,355</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">105,831</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 125.78 37 87.64 64 96.81 91 117.54 118 103.14 145 117.58 172 116.84 199 110.04 226 88.84 253 88.78 280 83.42 307 67.78 334 85.81 361 59.75 388 70.87 415 37.96 442 52.86 469 53.80 496 55.63 523 28.82 L523 142 Z"/><polyline points="10 125.78 37 87.64 64 96.81 91 117.54 118 103.14 145 117.58 172 116.84 199 110.04 226 88.84 253 88.78 280 83.42 307 67.78 334 85.81 361 59.75 388 70.87 415 37.96 442 52.86 469 53.80 496 55.63 523 28.82" class="real"/><circle cx="10" cy="111.25" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 97,909</title></circle><path class="prediction" d="M10 111.25 L37 128.79"/><circle cx="37" cy="128.79" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 96,479</title></circle><path class="prediction" d="M37 128.79 L64 86.07"/><circle cx="64" cy="86.07" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 99,960</title></circle><path class="prediction" d="M64 86.07 L91 102.02"/><circle cx="91" cy="102.02" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 98,661</title></circle><path class="prediction" d="M91 102.02 L118 121.14"/><circle cx="118" cy="121.14" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 97,103</title></circle><path class="prediction" d="M118 121.14 L145 102.39"/><circle cx="145" cy="102.39" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 98,630</title></circle><path class="prediction" d="M145 102.39 L172 119.62"/><circle cx="172" cy="119.62" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 97,226</title></circle><path class="prediction" d="M172 119.62 L199 109.23"/><circle cx="199" cy="109.23" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 98,073</title></circle><path class="prediction" d="M199 109.23 L226 109.61"/><circle cx="226" cy="109.61" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 98,042</title></circle><path class="prediction" d="M226 109.61 L253 87.19"/><circle cx="253" cy="87.19" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 99,869</title></circle><path class="prediction" d="M253 87.19 L280 84.01"/><circle cx="280" cy="84.01" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 100,128</title></circle><path class="prediction" d="M280 84.01 L307 83.16"/><circle cx="307" cy="83.16" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 100,196</title></circle><path class="prediction" d="M307 83.16 L334 65.33"/><circle cx="334" cy="65.33" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 101,650</title></circle><path class="prediction" d="M334 65.33 L361 90.15"/><circle cx="361" cy="90.15" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 99,627</title></circle><path class="prediction" d="M361 90.15 L388 62.35"/><circle cx="388" cy="62.35" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 101,892</title></circle><path class="prediction" d="M388 62.35 L415 70.99"/><circle cx="415" cy="70.99" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 101,188</title></circle><path class="prediction" d="M415 70.99 L442 33.70"/><circle cx="442" cy="33.70" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 104,226</title></circle><path class="prediction" d="M442 33.70 L469 50.55"/><circle cx="469" cy="50.55" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 102,854</title></circle><path class="prediction" d="M469 50.55 L496 53.86"/><circle cx="496" cy="53.86" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 102,583</title></circle><path class="prediction" d="M496 53.86 L523 56.74"/><circle cx="523" cy="56.74" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 102,349</title></circle><path class="prediction" d="M523 56.74 L550 27.21"/><circle cx="550" cy="27.21" r="4.5" fill="#ffbe79"><title>Next session · estimate 104,755</title></circle><circle cx="10" cy="125.78" r="2.5" fill="#66e1c1"><title>23 Nov · close 96,725</title></circle><circle cx="37" cy="87.64" r="2.5" fill="#66e1c1"><title>24 Nov · close 99,832</title></circle><circle cx="64" cy="96.81" r="2.5" fill="#66e1c1"><title>25 Nov · close 99,085</title></circle><circle cx="91" cy="117.54" r="2.5" fill="#66e1c1"><title>26 Nov · close 97,396</title></circle><circle cx="118" cy="103.14" r="2.5" fill="#66e1c1"><title>27 Nov · close 98,569</title></circle><circle cx="145" cy="117.58" r="2.5" fill="#66e1c1"><title>30 Nov · close 97,393</title></circle><circle cx="172" cy="116.84" r="2.5" fill="#66e1c1"><title>01 Dec · close 97,453</title></circle><circle cx="199" cy="110.04" r="2.5" fill="#66e1c1"><title>02 Dec · close 98,007</title></circle><circle cx="226" cy="88.84" r="2.5" fill="#66e1c1"><title>03 Dec · close 99,734</title></circle><circle cx="253" cy="88.78" r="2.5" fill="#66e1c1"><title>04 Dec · close 99,739</title></circle><circle cx="280" cy="83.42" r="2.5" fill="#66e1c1"><title>07 Dec · close 100,176</title></circle><circle cx="307" cy="67.78" r="2.5" fill="#66e1c1"><title>08 Dec · close 101,450</title></circle><circle cx="334" cy="85.81" r="2.5" fill="#66e1c1"><title>09 Dec · close 99,981</title></circle><circle cx="361" cy="59.75" r="2.5" fill="#66e1c1"><title>10 Dec · close 102,104</title></circle><circle cx="388" cy="70.87" r="2.5" fill="#66e1c1"><title>11 Dec · close 101,198</title></circle><circle cx="415" cy="37.96" r="2.5" fill="#66e1c1"><title>14 Dec · close 103,879</title></circle><circle cx="442" cy="52.86" r="2.5" fill="#66e1c1"><title>15 Dec · close 102,665</title></circle><circle cx="469" cy="53.80" r="2.5" fill="#66e1c1"><title>16 Dec · close 102,589</title></circle><circle cx="496" cy="55.63" r="2.5" fill="#66e1c1"><title>17 Dec · close 102,440</title></circle><circle cx="523" cy="28.82" r="4" fill="#66e1c1"><title>18 Dec · close 104,624</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="3" hidden>
+      <div class="primary">
+        <div class="eyebrow">000660.KS &nbsp; / &nbsp; KRW &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>SK hynix</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>171,100</strong></div>
+          <div><small>Next close · estimate</small><strong>170,554 <span class="move negative">-0.32%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 6 social / 1 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">167,713</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">172,130</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">176,546</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">180,963</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 79.31 37 64.54 64 51.40 91 62.30 118 74.57 145 121.43 172 118.43 199 124.45 226 119.65 253 77.37 280 77.35 307 54.87 334 41.58 361 33.60 388 28.70 415 48.33 442 60.95 469 110.26 496 118.81 523 109.28 L523 142 Z"/><polyline points="10 79.31 37 64.54 64 51.40 91 62.30 118 74.57 145 121.43 172 118.43 199 124.45 226 119.65 253 77.37 280 77.35 307 54.87 334 41.58 361 33.60 388 28.70 415 48.33 442 60.95 469 110.26 496 118.81 523 109.28" class="real"/><circle cx="10" cy="85.80" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 173,531</title></circle><path class="prediction" d="M10 85.80 L37 80.00"/><circle cx="37" cy="80.00" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 174,131</title></circle><path class="prediction" d="M37 80.00 L64 62.02"/><circle cx="64" cy="62.02" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 175,992</title></circle><path class="prediction" d="M64 62.02 L91 53.56"/><circle cx="91" cy="53.56" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 176,868</title></circle><path class="prediction" d="M91 53.56 L118 61.24"/><circle cx="118" cy="61.24" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 176,072</title></circle><path class="prediction" d="M118 61.24 L145 77.45"/><circle cx="145" cy="77.45" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 174,395</title></circle><path class="prediction" d="M145 77.45 L172 128.79"/><circle cx="172" cy="128.79" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 169,080</title></circle><path class="prediction" d="M172 128.79 L199 115.10"/><circle cx="199" cy="115.10" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 170,497</title></circle><path class="prediction" d="M199 115.10 L226 121.27"/><circle cx="226" cy="121.27" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 169,859</title></circle><path class="prediction" d="M226 121.27 L253 115.02"/><circle cx="253" cy="115.02" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 170,506</title></circle><path class="prediction" d="M253 115.02 L280 68.39"/><circle cx="280" cy="68.39" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 175,333</title></circle><path class="prediction" d="M280 68.39 L307 77.05"/><circle cx="307" cy="77.05" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 174,437</title></circle><path class="prediction" d="M307 77.05 L334 55.74"/><circle cx="334" cy="55.74" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 176,642</title></circle><path class="prediction" d="M334 55.74 L361 43.64"/><circle cx="361" cy="43.64" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 177,894</title></circle><path class="prediction" d="M361 43.64 L388 27.21"/><circle cx="388" cy="27.21" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 179,596</title></circle><path class="prediction" d="M388 27.21 L415 32.33"/><circle cx="415" cy="32.33" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 179,066</title></circle><path class="prediction" d="M415 32.33 L442 49.25"/><circle cx="442" cy="49.25" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 177,314</title></circle><path class="prediction" d="M442 49.25 L469 64.15"/><circle cx="469" cy="64.15" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 175,772</title></circle><path class="prediction" d="M469 64.15 L496 110.04"/><circle cx="496" cy="110.04" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 171,021</title></circle><path class="prediction" d="M496 110.04 L523 113.88"/><circle cx="523" cy="113.88" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 170,623</title></circle><path class="prediction" d="M523 113.88 L550 114.55"/><circle cx="550" cy="114.55" r="4.5" fill="#ffbe79"><title>Next session · estimate 170,554</title></circle><circle cx="10" cy="79.31" r="2.5" fill="#66e1c1"><title>23 Nov · close 174,202</title></circle><circle cx="37" cy="64.54" r="2.5" fill="#66e1c1"><title>24 Nov · close 175,731</title></circle><circle cx="64" cy="51.40" r="2.5" fill="#66e1c1"><title>25 Nov · close 177,092</title></circle><circle cx="91" cy="62.30" r="2.5" fill="#66e1c1"><title>26 Nov · close 175,963</title></circle><circle cx="118" cy="74.57" r="2.5" fill="#66e1c1"><title>27 Nov · close 174,693</title></circle><circle cx="145" cy="121.43" r="2.5" fill="#66e1c1"><title>30 Nov · close 169,842</title></circle><circle cx="172" cy="118.43" r="2.5" fill="#66e1c1"><title>01 Dec · close 170,153</title></circle><circle cx="199" cy="124.45" r="2.5" fill="#66e1c1"><title>02 Dec · close 169,530</title></circle><circle cx="226" cy="119.65" r="2.5" fill="#66e1c1"><title>03 Dec · close 170,026</title></circle><circle cx="253" cy="77.37" r="2.5" fill="#66e1c1"><title>04 Dec · close 174,403</title></circle><circle cx="280" cy="77.35" r="2.5" fill="#66e1c1"><title>07 Dec · close 174,405</title></circle><circle cx="307" cy="54.87" r="2.5" fill="#66e1c1"><title>08 Dec · close 176,732</title></circle><circle cx="334" cy="41.58" r="2.5" fill="#66e1c1"><title>09 Dec · close 178,108</title></circle><circle cx="361" cy="33.60" r="2.5" fill="#66e1c1"><title>10 Dec · close 178,934</title></circle><circle cx="388" cy="28.70" r="2.5" fill="#66e1c1"><title>11 Dec · close 179,441</title></circle><circle cx="415" cy="48.33" r="2.5" fill="#66e1c1"><title>14 Dec · close 177,409</title></circle><circle cx="442" cy="60.95" r="2.5" fill="#66e1c1"><title>15 Dec · close 176,103</title></circle><circle cx="469" cy="110.26" r="2.5" fill="#66e1c1"><title>16 Dec · close 170,998</title></circle><circle cx="496" cy="118.81" r="2.5" fill="#66e1c1"><title>17 Dec · close 170,113</title></circle><circle cx="523" cy="109.28" r="4" fill="#66e1c1"><title>18 Dec · close 171,100</title></circle></svg>
+      </div>
+    </article>
+    <article class="focus" data-stock="4" hidden>
+      <div class="primary">
+        <div class="eyebrow">005930.KS &nbsp; / &nbsp; KRW &nbsp; / &nbsp; 18 Dec close</div>
+        <h2>Samsung Electronics</h2>
+        <div class="numbers">
+          <div><small>Last close</small><strong>76,590</strong></div>
+          <div><small>Next close · estimate</small><strong>76,230 <span class="move negative">-0.47%</span></strong></div>
+        </div>
+        <p class="note">Model inputs since the prior cutoff · 6 social / 1 news</p>
+      </div>
+      <div class="chart">
+        <div class="legend"><span><i></i>Observed close</span>
+          <span><i class="dash"></i>Model estimate</span><span>20 sessions</span></div>
+        <svg viewBox="0 0 640 178" role="img" aria-label="Last 20 closes, out-of-sample forecasts and next estimate"><path d="M10 142.0 H560" class="grid"/><text x="635" y="146.0" text-anchor="end">75,351</text><path d="M10 99.3 H560" class="grid"/><text x="635" y="103.3" text-anchor="end">78,192</text><path d="M10 56.7 H560" class="grid"/><text x="635" y="60.7" text-anchor="end">81,032</text><path d="M10 14.0 H560" class="grid"/><text x="635" y="18.0" text-anchor="end">83,873</text><text x="10" y="166" text-anchor="start">23 Nov</text><text x="145" y="166" text-anchor="middle">30 Nov</text><text x="280" y="166" text-anchor="middle">07 Dec</text><text x="415" y="166" text-anchor="middle">14 Dec</text><text x="523" y="166" text-anchor="middle">18 Dec</text><path class="future" d="M536 6 V148"/><text x="558" y="166" class="futureLabel">n+1</text><path fill="#54ddbd" fill-opacity=".07" d="M10 142 L10 29.68 37 42.33 64 52.62 91 71.98 118 69.41 145 42.87 172 52.95 199 76.88 226 78.59 253 66.68 280 86.86 307 84.22 334 82.46 361 66.23 388 59.14 415 76.25 442 81.20 469 88.71 496 97.59 523 123.39 L523 142 Z"/><polyline points="10 29.68 37 42.33 64 52.62 91 71.98 118 69.41 145 42.87 172 52.95 199 76.88 226 78.59 253 66.68 280 86.86 307 84.22 334 82.46 361 66.23 388 59.14 415 76.25 442 81.20 469 88.71 496 97.59 523 123.39" class="real"/><circle cx="10" cy="31.12" r="2.4" fill="#ffbe79"><title>23 Nov · estimate 82,733</title></circle><path class="prediction" d="M10 31.12 L37 27.21"/><circle cx="37" cy="27.21" r="2.4" fill="#ffbe79"><title>24 Nov · estimate 82,994</title></circle><path class="prediction" d="M37 27.21 L64 48.07"/><circle cx="64" cy="48.07" r="2.4" fill="#ffbe79"><title>25 Nov · estimate 81,605</title></circle><path class="prediction" d="M64 48.07 L91 53.10"/><circle cx="91" cy="53.10" r="2.4" fill="#ffbe79"><title>26 Nov · estimate 81,270</title></circle><path class="prediction" d="M91 53.10 L118 74.37"/><circle cx="118" cy="74.37" r="2.4" fill="#ffbe79"><title>27 Nov · estimate 79,854</title></circle><path class="prediction" d="M118 74.37 L145 68.88"/><circle cx="145" cy="68.88" r="2.4" fill="#ffbe79"><title>30 Nov · estimate 80,220</title></circle><path class="prediction" d="M145 68.88 L172 43.12"/><circle cx="172" cy="43.12" r="2.4" fill="#ffbe79"><title>01 Dec · estimate 81,935</title></circle><path class="prediction" d="M172 43.12 L199 51.91"/><circle cx="199" cy="51.91" r="2.4" fill="#ffbe79"><title>02 Dec · estimate 81,349</title></circle><path class="prediction" d="M199 51.91 L226 78.23"/><circle cx="226" cy="78.23" r="2.4" fill="#ffbe79"><title>03 Dec · estimate 79,597</title></circle><path class="prediction" d="M226 78.23 L253 76.09"/><circle cx="253" cy="76.09" r="2.4" fill="#ffbe79"><title>04 Dec · estimate 79,739</title></circle><path class="prediction" d="M253 76.09 L280 68.32"/><circle cx="280" cy="68.32" r="2.4" fill="#ffbe79"><title>07 Dec · estimate 80,256</title></circle><path class="prediction" d="M280 68.32 L307 86.89"/><circle cx="307" cy="86.89" r="2.4" fill="#ffbe79"><title>08 Dec · estimate 79,020</title></circle><path class="prediction" d="M307 86.89 L334 80.23"/><circle cx="334" cy="80.23" r="2.4" fill="#ffbe79"><title>09 Dec · estimate 79,464</title></circle><path class="prediction" d="M334 80.23 L361 84.39"/><circle cx="361" cy="84.39" r="2.4" fill="#ffbe79"><title>10 Dec · estimate 79,187</title></circle><path class="prediction" d="M361 84.39 L388 68.47"/><circle cx="388" cy="68.47" r="2.4" fill="#ffbe79"><title>11 Dec · estimate 80,247</title></circle><path class="prediction" d="M388 68.47 L415 60.32"/><circle cx="415" cy="60.32" r="2.4" fill="#ffbe79"><title>14 Dec · estimate 80,789</title></circle><path class="prediction" d="M415 60.32 L442 81.45"/><circle cx="442" cy="81.45" r="2.4" fill="#ffbe79"><title>15 Dec · estimate 79,382</title></circle><path class="prediction" d="M442 81.45 L469 82.97"/><circle cx="469" cy="82.97" r="2.4" fill="#ffbe79"><title>16 Dec · estimate 79,281</title></circle><path class="prediction" d="M469 82.97 L496 88.03"/><circle cx="496" cy="88.03" r="2.4" fill="#ffbe79"><title>17 Dec · estimate 78,944</title></circle><path class="prediction" d="M496 88.03 L523 98.89"/><circle cx="523" cy="98.89" r="2.4" fill="#ffbe79"><title>18 Dec · estimate 78,221</title></circle><path class="prediction" d="M523 98.89 L550 128.79"/><circle cx="550" cy="128.79" r="4.5" fill="#ffbe79"><title>Next session · estimate 76,230</title></circle><circle cx="10" cy="29.68" r="2.5" fill="#66e1c1"><title>23 Nov · close 82,829</title></circle><circle cx="37" cy="42.33" r="2.5" fill="#66e1c1"><title>24 Nov · close 81,987</title></circle><circle cx="64" cy="52.62" r="2.5" fill="#66e1c1"><title>25 Nov · close 81,302</title></circle><circle cx="91" cy="71.98" r="2.5" fill="#66e1c1"><title>26 Nov · close 80,013</title></circle><circle cx="118" cy="69.41" r="2.5" fill="#66e1c1"><title>27 Nov · close 80,184</title></circle><circle cx="145" cy="42.87" r="2.5" fill="#66e1c1"><title>30 Nov · close 81,951</title></circle><circle cx="172" cy="52.95" r="2.5" fill="#66e1c1"><title>01 Dec · close 81,280</title></circle><circle cx="199" cy="76.88" r="2.5" fill="#66e1c1"><title>02 Dec · close 79,687</title></circle><circle cx="226" cy="78.59" r="2.5" fill="#66e1c1"><title>03 Dec · close 79,573</title></circle><circle cx="253" cy="66.68" r="2.5" fill="#66e1c1"><title>04 Dec · close 80,366</title></circle><circle cx="280" cy="86.86" r="2.5" fill="#66e1c1"><title>07 Dec · close 79,022</title></circle><circle cx="307" cy="84.22" r="2.5" fill="#66e1c1"><title>08 Dec · close 79,198</title></circle><circle cx="334" cy="82.46" r="2.5" fill="#66e1c1"><title>09 Dec · close 79,315</title></circle><circle cx="361" cy="66.23" r="2.5" fill="#66e1c1"><title>10 Dec · close 80,396</title></circle><circle cx="388" cy="59.14" r="2.5" fill="#66e1c1"><title>11 Dec · close 80,868</title></circle><circle cx="415" cy="76.25" r="2.5" fill="#66e1c1"><title>14 Dec · close 79,729</title></circle><circle cx="442" cy="81.20" r="2.5" fill="#66e1c1"><title>15 Dec · close 79,399</title></circle><circle cx="469" cy="88.71" r="2.5" fill="#66e1c1"><title>16 Dec · close 78,899</title></circle><circle cx="496" cy="97.59" r="2.5" fill="#66e1c1"><title>17 Dec · close 78,308</title></circle><circle cx="523" cy="123.39" r="4" fill="#66e1c1"><title>18 Dec · close 76,590</title></circle></svg>
+      </div>
+    </article></div>
+    <div class="block">
+      <div class="blocktitle"><h2>Stock rankings</h2><div class="key">
+      <span><i></i>Naver</span><span><i></i>Telegram</span></div></div>
+      <div class="scroll">
+      <table class="rankings"><thead><tr><th>#</th><th>Company</th>
+      <th aria-sort="descending"><button data-sort="posts">Social posts <span>↓</span></button></th>
+      <th><button data-sort="score">Sentiment <span>↕</span></button></th><th>Close</th>
+      <th>Next close</th><th><button data-sort="move">Direction <span>↕</span></button></th>
+      <th>Support</th><th>Resistance</th></tr></thead>
+      <tbody>
+    <tr data-key="0" data-posts="78" data-score="0.13115525925925928" data-move="0"
+        data-change="-0.002587037518357342" class="selected">
+      <td class="rank">01</td>
+      <td><button class="asset" aria-pressed="true">LG Energy Solution
+          <small>373220.KS</small></button></td>
+      <td><div class="mentions" title="Naver 42 · Telegram 36 · Exa 4"><b>78</b>
+          <span class="track"><i style="width:53.8%"></i><i style="width:46.2%"></i></span></div></td>
+      <td class="num positive">+0.13</td>
+      <td class="num">308,536</td>
+      <td class="num forecast">307,738</td>
+      <td><span class="direction negative">↘ Down</span></td>
+      <td class="num">298,919</td>
+      <td class="num">319,741</td>
+    </tr>
+    <tr data-key="1" data-posts="59" data-score="0.11483200841354724" data-move="0"
+        data-change="-0.0009219192434675077" class="">
+      <td class="rank">02</td>
+      <td><button class="asset" aria-pressed="false">Hyundai Motor
+          <small>005380.KS</small></button></td>
+      <td><div class="mentions" title="Naver 34 · Telegram 25 · Exa 11"><b>59</b>
+          <span class="track"><i style="width:43.6%"></i><i style="width:32.1%"></i></span></div></td>
+      <td class="num positive">+0.11</td>
+      <td class="num">183,589</td>
+      <td class="num forecast">183,420</td>
+      <td><span class="direction negative">↘ Down</span></td>
+      <td class="num">180,784</td>
+      <td class="num">198,595</td>
+    </tr>
+    <tr data-key="2" data-posts="53" data-score="0.11101221551724139" data-move="2"
+        data-change="0.0012540219926684786" class="">
+      <td class="rank">03</td>
+      <td><button class="asset" aria-pressed="false">Kia
+          <small>000270.KS</small></button></td>
+      <td><div class="mentions" title="Naver 24 · Telegram 29 · Exa 9"><b>53</b>
+          <span class="track"><i style="width:30.8%"></i><i style="width:37.2%"></i></span></div></td>
+      <td class="num positive">+0.11</td>
+      <td class="num">104,624</td>
+      <td class="num forecast">104,755</td>
+      <td><span class="direction positive">↗ Up</span></td>
+      <td class="num">95,604</td>
+      <td class="num">105,507</td>
+    </tr>
+    <tr data-key="3" data-posts="46" data-score="0.09462078623188407" data-move="0"
+        data-change="-0.0031889973170102473" class="">
+      <td class="rank">04</td>
+      <td><button class="asset" aria-pressed="false">SK hynix
+          <small>000660.KS</small></button></td>
+      <td><div class="mentions" title="Naver 23 · Telegram 23 · Exa 8"><b>46</b>
+          <span class="track"><i style="width:29.5%"></i><i style="width:29.5%"></i></span></div></td>
+      <td class="num positive">+0.09</td>
+      <td class="num">171,100</td>
+      <td class="num forecast">170,554</td>
+      <td><span class="direction negative">↘ Down</span></td>
+      <td class="num">167,900</td>
+      <td class="num">181,835</td>
+    </tr>
+    <tr data-key="4" data-posts="44" data-score="-0.21651713578329881" data-move="0"
+        data-change="-0.0046946843621822045" class="">
+      <td class="rank">05</td>
+      <td><button class="asset" aria-pressed="false">Samsung Electronics
+          <small>005930.KS</small></button></td>
+      <td><div class="mentions" title="Naver 23 · Telegram 21 · Exa 12"><b>44</b>
+          <span class="track"><i style="width:29.5%"></i><i style="width:26.9%"></i></span></div></td>
+      <td class="num negative">-0.22</td>
+      <td class="num">76,590</td>
+      <td class="num forecast">76,230</td>
+      <td><span class="direction negative">↘ Down</span></td>
+      <td class="num">76,271</td>
+      <td class="num">83,603</td>
+    </tr></tbody></table></div>
+      <div class="fine">Select a company to change the chart. Social posts exclude news. Sentiment ranges from −1 to +1.
+      Prices in KRW. Position field set to none for research.</div>
+      
+    </div>
+    <div class="block"><h2>Walk-forward results</h2><div class="sub">81 test dates · 405 forecasts · 405 with text</div>
+    <div class="scroll"><table class="metrics"><thead><tr><th>Model</th><th>MAE · KRW</th>
+    <th>RMSE · KRW</th><th>MAE · bp</th><th>Direction hit rate</th></tr></thead>
+    <tbody><tr><td>Prices + sentiment</td><td>1,833.68</td><td>2,611.25</td>
+                      <td>105.8</td><td>51.9%</td></tr><tr><td>Prices only</td><td>1,822.02</td><td>2,586.41</td>
+                      <td>105.5</td><td>51.6%</td></tr><tr><td>Unchanged close</td><td>1,828.56</td><td>2,600.62</td>
+                      <td>104.7</td><td>0.0%</td></tr></tbody></table></div>
+    <p class="fine">The sentiment model’s average absolute error was 1.10 basis points higher
+    than the unchanged-close baseline. Lower error is better. A flat call counts as correct only on a flat day.</p><details><summary>Source coverage and scores</summary>
+    <p>Each count covers ten calendar days. Queued items arrived after the model cutoff and wait for a later session.</p>
+    <div class="scroll"><table class="metrics"><thead><tr><th>Symbol</th><th>Naver</th>
+    <th>Telegram</th><th>Exa</th><th>Queued</th><th>Forum tone</th><th>Telegram tone</th><th>News tone</th>
+    </tr></thead><tbody><tr><td>373220.KS</td><td>42</td><td>36</td><td>4</td><td>0</td><td>+0.13</td><td>+0.11</td><td>+0.16</td></tr><tr><td>005380.KS</td><td>34</td><td>25</td><td>11</td><td>0</td><td>+0.04</td><td>+0.18</td><td>+0.12</td></tr><tr><td>000270.KS</td><td>24</td><td>29</td><td>9</td><td>0</td><td>+0.16</td><td>+0.21</td><td>-0.04</td></tr><tr><td>000660.KS</td><td>23</td><td>23</td><td>8</td><td>0</td><td>+0.13</td><td>+0.23</td><td>-0.08</td></tr><tr><td>005930.KS</td><td>23</td><td>21</td><td>12</td><td>0</td><td>-0.10</td><td>-0.36</td><td>-0.19</td></tr></tbody></table></div></details></div>
+    </section>
+    <footer><b>Method</b> &nbsp; Each exchange has its own ridge regression for the next observed close.
+    Model inputs use the interval between consecutive 09:00 UTC snapshots. The ten-day score averages
+    each available source’s mean. Support and resistance use the low and high over 20 sessions.
+    MAE is mean absolute error. RMSE is root mean squared error. One basis point is 0.01% of the prior close.
+    Publication-time replay. Later edits and retrieval bias can affect results. For research only.</footer></main>
+    <script>"use strict";
+const sections = [...document.querySelectorAll("section")];
+const tabs = [...document.querySelectorAll("nav button")];
+function show(id) {
+  sections.forEach(s => { s.hidden = s.id !== id; });
+  tabs.forEach(t => t.setAttribute("aria-pressed", t.dataset.market === id));
+}
+tabs.forEach(t => t.onclick = () => show(t.dataset.market));
+sections.forEach(section => {
+  const body = section.querySelector(".rankings tbody");
+  const cards = section.querySelectorAll("article");
+  [...body.rows].forEach(r => {
+    r.onclick = () => {
+      [...body.rows].forEach(o => {
+        o.classList.toggle("selected", o === r);
+        o.querySelector("button").setAttribute("aria-pressed", o === r);
+      });
+      cards.forEach(c => c.hidden = c.dataset.stock !== r.dataset.key);
+      const target = section.querySelector(".panels");
+      if (target.getBoundingClientRect().bottom < 130) target.scrollIntoView({block: "start"});
+    };
+  });
+  const sorts = section.querySelectorAll("[data-sort]");
+  sorts.forEach(button => button.onclick = () => {
+    const key = button.dataset.sort;
+    const desc = button.parentElement.getAttribute("aria-sort") !== "descending";
+    sorts.forEach(b => {
+      b.parentElement.removeAttribute("aria-sort");
+      b.querySelector("span").textContent = "↕";
+    });
+    button.parentElement.setAttribute("aria-sort", desc ? "descending" : "ascending");
+    button.querySelector("span").textContent = desc ? "↓" : "↑";
+    [...body.rows].sort((a, b) => {
+      const diff = +a.dataset[key] - +b.dataset[key] ||
+        (key === "move" ? +a.dataset.change - +b.dataset.change : +a.dataset.score - +b.dataset.score);
+      return (desc ? -1 : 1) * diff;
+    }).forEach((r, index) => {
+      body.appendChild(r);
+      r.cells[0].textContent = String(index+1).padStart(2,"0");
+    });
+  });
+});
+document.documentElement.classList.add("enhanced");
+show("HKEX");
+</script></body></html>

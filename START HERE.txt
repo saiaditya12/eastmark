@@ -1,0 +1,13 @@
+Eastmark | Interactive market sentiment demo
+
+Extract the ZIP and open Eastmark.html in a desktop browser. You can also share that HTML file alone. The demo works offline. External research links need internet access.
+
+Scroll to watch the hand become the price chart, or select Explore forecasts. Choose a company and open Social posts, then Read all to see the translations.
+
+Prices, posts, news and validation results are simulated. No API keys are included.
+
+For developers
+
+website/ contains the React source, static build and tests. In that folder run npm ci, npm run build and node verify.mjs. To preview a rebuild, run python -m http.server 8000 --directory dist and open http://localhost:8000.
+
+pipeline/ contains the separate Python project with setup instructions, tests and its own sample report. Running the pipeline does not refresh the packaged website automatically. The optional build_evidence.py script uses the pipeline directory on PYTHONPATH and the matching demo data.
