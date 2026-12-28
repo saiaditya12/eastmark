@@ -2,6 +2,14 @@
 
 Open **Eastmark.html** after extracting the archive. The self contained dashboard uses fictional data, works offline and requires no credentials. External links require internet access. The downloadable CSV contains the historical predictions and the two baselines.
 
+## Check a saved provider run
+
+From `pipeline`, run `python main.py replay` with your local `private/archive.json`. No API calls are made. Open `output/replay/published/audit.html`. The same audit is generated alongside future live dashboards. The archive stays local.
+
+- **Price history** compares expanding-window ridge forecasts against unchanged closes after at least 20 labeled market dates.
+- **Matched text** compares identical ticker dates. A second ridge regression (alpha 25, no intercept) learns from earlier held-out price errors using daily source scores and log counts. Missing sources contribute zero. This exploratory model accepts partial coverage and may have only one prior text observation. Check the source mix and training counts in `benchmark.csv` and `estimates.csv`.
+- **Full model** keeps its original history and coverage requirements. The exploratory checks cannot establish its accuracy. Check origin dates for stale closes. Publication-based backtests assume immediate access to the text. Use `python main.py replay --clock seen` for the stricter retrieval clock.
+
 ## A two minute review
 
 1. Select Hong Kong or South Korea. Pick a company in the ranking. Compare its last close with the next session estimate.
