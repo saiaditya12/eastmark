@@ -64,6 +64,12 @@ def main():
         report["ledger"] = json.loads(ledger.read_text(encoding="utf-8"))
     from sentiment.research import annotate
     from sentiment.dashboard import render_dashboard
+    if args.mode in ("live", "replay"):
+        from evaluate_archive import build
+        print("Exploratory price and partial-text comparisons")
+        build(snapshot, out, args.clock)
+        report["warnings"].append("See audit.html alongside this dashboard for separate price and partial-text tests. These do not validate the full model.")
+        print("Full sentiment model")
     annotate(report)
     save(out, report, rows)
     render_dashboard(out, report, snapshot)
