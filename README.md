@@ -1,5 +1,20 @@
 # Eastmark | Does sentiment improve next session forecasts?
 
+## December 28 archive · experimental tone model
+
+| Market | Dates | Forecasts | Unchanged error | Price-only error | Tone error | Two social inputs |
+|---|---:|---:|---:|---:|---:|---:|
+| Hong Kong | 36 | 180 | 185.63 bp | 214.01 bp | 182.45 bp | 5 / 180 |
+| Korea | 15 | 73 | 240.22 bp | 260.54 bp | 238.63 bp | 0 / 73 |
+
+Error is the mean absolute difference from the next observed close divided by the origin close, in basis points. Each row compares identical observations across models. The new model fit next-session returns to mean tone per source with ridge penalty 25 and no intercept. It predicted direction correctly in 51.7% of Hong Kong observations and 56.2% of Korean observations.
+
+These are exploratory walk-forward results on a backfilled archive inspected during development. Publication time assumes immediate availability. Each refit used only earlier observations whose outcomes were known at the cutoff. Hong Kong used session windows. Korea required Telegram and Exa in overlapping ten-day windows. Korean closes ended December 24, before the Naver posts arrived. Exa news is separate from social coverage. Zero or missing tone contributes zero. The Hong Kong 95% block bootstrap interval for mean daily improvement over unchanged close includes zero (−0.34 to +6.89 bp). Korea has only 15 dates. A future sample is needed to establish an advantage.
+
+From `pipeline`, run `python tone.py` with a saved backfill to generate `output/tone/results.html`, `checks.csv` and `estimates.csv`. The private source archive is excluded from this repository. The root HTML is a synthetic demo. To test the code without credentials use `python -m unittest discover`.
+
+Optional `python tone.py --forums` uses up to 20 Exa searches for dated public Blind and LIHKG posts. It saves separate results under `output/tone/forums`. Check the two-source subset and coverage before making claims. Search results may be sparse. This extra run is excluded from the table above.
+
 Open **Eastmark.html** after extracting the archive. The self contained dashboard uses fictional data, works offline and requires no credentials. External links require internet access. The downloadable CSV contains the historical predictions and the two baselines.
 
 ## Check a saved provider run
