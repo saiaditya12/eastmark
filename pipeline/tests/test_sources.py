@@ -102,7 +102,7 @@ class SourceTests(TestCase):
             for call in req.call_args_list:
                 self.assertNotIn("test-secret",call.args[0])
                 self.assertEqual(call.args[1]["Authorization"], "Bearer test-secret")
-            self.assertNotIn("test-secret",(Path(d)/"Naver-run.json").read_text())
+            self.assertNotIn("test-secret",(Path(d)/"Naver-run.json").read_text(encoding="utf-8"))
 
     def test_actor_failure_is_visible(self):
         with TemporaryDirectory() as d, patch("sentiment.collect.request",
@@ -135,7 +135,7 @@ class SourceTests(TestCase):
                 patch("sentiment.collect.actor", side_effect=lambda name,*_: records[name]), \
                 patch("sentiment.collect.request",side_effect=exa):
             snap = collect(NOW,Path(d))
-            self.assertEqual(snap, json.loads((Path(d)/"archive.json").read_text()))
+            self.assertEqual(snap, json.loads((Path(d)/"archive.json").read_text(encoding="utf-8")))
             output, _ = run(snap)
             self.assertEqual(len(snap["posts"]),300)
             for g in output["markets"].values():
