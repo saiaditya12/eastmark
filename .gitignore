@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+.vscode/
+.DS_Store
+private/
+output/
+
+node_modules/
+*.zip

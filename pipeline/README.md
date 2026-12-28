@@ -12,7 +12,7 @@ Extract the ZIP. Open the folder containing `main.py` in VS Code. In a PowerShel
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py demo
-Start-Process .\output\demo\published\report.html
+Start-Process .\output\demo\published\dashboard.html
 .\.venv\Scripts\python.exe -m unittest discover -v
 ```
 
@@ -38,7 +38,7 @@ The demo runs without provider credentials or network calls after installation. 
 ```powershell
 .\.venv\Scripts\python.exe main.py plan
 .\.venv\Scripts\python.exe main.py live
-Start-Process .\output\live\published\report.html
+Start-Process .\output\live\published\dashboard.html
 ```
 
 | Command using an active virtual environment | What happens |
@@ -98,6 +98,7 @@ The first eligible live estimate per ticker and day is frozen. Later runs score 
 
 | Output | Purpose |
 | --- | --- |
+| `dashboard.html` | Portable React dashboard generated from this run, including coverage, contributions and paired error comparisons |
 | `report.html` | Standalone interactive report with observed and estimated closes |
 | `report.json` | Rankings, model inputs, exchange and ticker metrics, warnings and checks |
 | `rankings.csv` | Per-ticker results and source counts |

@@ -31,24 +31,32 @@ def enough(train):
                     for k in ("forum_posts", "telegram_posts", "news")))
 
 
-def fit_predict(train, test, keys):
+def fit_predict(train, test, keys, explain=False):
     def matrix(rows):
         return np.array([[r["features"][k] for k in keys] for r in rows], dtype=float)
     estimator = make_pipeline(StandardScaler(), Ridge(alpha=ALPHA))
     estimator.fit(matrix(train), [r["target"] for r in train])
-    preds = estimator.predict(matrix(test))
+    x = matrix(test)
+    preds = estimator.predict(x)
+    if explain:
+        scale, ridge = estimator.steps[0][1], estimator.steps[1][1]
+        effects = scale.transform(x) * ridge.coef_
+        parts = [dict(base=float(ridge.intercept_), prices=float(v[:5].sum()),
+                      forum=float(v[5]+v[8]), telegram=float(v[6]+v[9]),
+                      news=float(v[7]+v[10])) for v in effects]
+        return preds.tolist(), parts
     return [float(pred) for pred in preds]
 
 
 def forecasts(train, rows):
-    returns = fit_predict(train, rows, FULL)
+    returns, parts = fit_predict(train, rows, FULL, explain=True)
     control = fit_predict(train, rows, PRICE)
     last_label = max(r["target_date"] for r in train)
-    for row, ret, ref in zip(rows, returns, control, strict=True):
+    for row, ret, ref, effect in zip(rows, returns, control, parts, strict=True):
         close = row["close"]
         yield dict(ticker=row["ticker"], origin=row["date"], last_label=last_label, train_n=len(train),
                    close=close, change=ret, predicted=close*(1+ret), direction=direction(ret),
-                   price_only=close*(1+ref), unchanged=close)
+                   price_only=close*(1+ref), unchanged=close, attribution=effect)
 
 
 def walk_forward(history):

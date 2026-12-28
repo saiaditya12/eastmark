@@ -1,5 +1,6 @@
 """Run from the project root. Default mode is entirely offline."""
 import argparse
+import os
 from datetime import datetime
 import json
 from pathlib import Path
@@ -10,14 +11,32 @@ from sentiment.collect import collect, plan, load_env
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", default="demo", choices=("demo", "plan", "live", "replay"))
+    parser.add_argument("mode", nargs="?", default="demo", choices=("demo", "plan", "live", "replay", "doctor"))
     parser.add_argument("--clock", choices=("published", "seen"), default="published")
     parser.add_argument("--out", type=Path, help="Separate output directory for this run")
     parser.add_argument("--store", type=Path, default=Path("private"), help="Local live archive")
     args = parser.parse_args()
     now = datetime.now(UTC)
-    if args.mode in ("plan", "live"):
+    if args.mode in ("plan", "live", "doctor"):
         load_env()
+    if args.mode == "doctor":
+        from sentiment.dashboard import DIST
+        spec = plan(now)
+        ready = True
+        for name in ("APIFY_TOKEN", "EXA_API_KEY"):
+            present = bool(os.getenv(name, "").strip())
+            print(name, "present" if present else "missing")
+            ready &= present
+        for name in ("research.js", "style.css", "landing.css", "research.css", "font.woff2"):
+            if not (DIST/name).is_file():
+                ready = False
+                print("Missing asset", name)
+        print("Planned actor limits USD", round(sum(spec["maxTotalChargeUsd"].values()),2))
+        print("Exa searches", len(spec["exa_inputs"]))
+        print("Offline check only. Authentication and billing have not been tested.")
+        if not ready:
+            raise SystemExit(1)
+        return
     if args.mode == "plan":
         print(json.dumps(plan(now), indent=2, ensure_ascii=True))
         return
@@ -43,7 +62,11 @@ def main():
         report["ledger"] = update(ledger, report, snapshot, datetime.now(UTC))
     elif args.mode == "replay" and ledger.exists():
         report["ledger"] = json.loads(ledger.read_text(encoding="utf-8"))
+    from sentiment.research import annotate
+    from sentiment.dashboard import render_dashboard
+    annotate(report)
     save(out, report, rows)
+    render_dashboard(out, report, snapshot)
     print("DEMO - all data is synthetic." if args.mode == "demo" else "Source: saved provider data.")
     for market, group in report["markets"].items():
         n = sum(row["predicted"] is not None for row in group["rows"])
@@ -53,7 +76,7 @@ def main():
                 print(" ", r["ticker"], ", ".join(r["issues"]))
     for note in report["warnings"]:
         print("Warning:", note)
-    print("Open", (out / "report.html").resolve())
+    print("Open", (out / "dashboard.html").resolve())
 
 
 if __name__ == "__main__":

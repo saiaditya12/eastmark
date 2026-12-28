@@ -1,0 +1,17 @@
+.research .pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:24px 0}
+.research article,.notice{padding:24px;background:#181818;border:1px solid #ffffff20;border-radius:16px}
+.research article small,.research td button,.research .notice,.research a:not(.primary,.strip a){color:#ffac79}
+.research .scroll,.research .notice{margin:20px 0}
+.research h3{margin:20px 0 12px}
+.research .effect{padding:8px 0}
+.research p{margin:12px 0;font-size:16px}
+.research details{margin:16px 0;padding:12px 0;border-bottom:1px solid #ffffff20}
+.research details.notice{padding:16px}
+.research summary{cursor:pointer;font-weight:600}
+.research .samples{max-height:240px;overflow:auto}
+.research .samples div{padding:10px 0;border-bottom:1px solid #ffffff18}
+.research .samples small{color:#bbb}
+.research .waiting{max-width:420px}
+.research .hero{gap:20px}
+.research td button[aria-pressed=true]{color:white;text-decoration:underline}
+.research .dash{scroll-margin-top:100px}
