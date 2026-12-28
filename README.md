@@ -1,21 +1,46 @@
-# Eastmark | Does sentiment improve next session forecasts?
+# Eastmark | Does sentiment improve next-session forecasts?
 
-## December 28 archive · experimental tone model
+Eastmark estimates the next closing price for five Hong Kong and five South Korean stocks. It collects public discussions through Apify and news through Exa, aligns posts to market sessions in UTC, and tests forecasts in chronological order.
 
-| Market | Dates | Forecasts | Unchanged error | Price-only error | Tone error | Two social inputs |
+**Start here.** Open [Eastmark.html](Eastmark.html) locally for the interactive demo with synthetic data. The results below come from a separate retrospective study using archived provider data.
+
+## Ten-day study · December 28, 2026 archive
+
+The experimental tone model got **133 of 224 directions correct (59.4%)**, compared with 123 of 224 (54.9%) for the price-only model. It also had slightly lower average price error than both baselines. The evidence is preliminary.
+
+| Market | Test dates | Tone direction | Price-only direction | Unchanged error | Price-only error | Tone error |
 |---|---:|---:|---:|---:|---:|---:|
-| Hong Kong | 36 | 180 | 185.63 bp | 214.01 bp | 182.45 bp | 5 / 180 |
-| Korea | 15 | 73 | 240.22 bp | 260.54 bp | 238.63 bp | 0 / 73 |
+| Hong Kong | 31 | 92/151 (60.9%) | 91/151 (60.3%) | 177.52 bp | 175.06 bp | 173.61 bp |
+| South Korea | 15 | 41/73 (56.2%) | 32/73 (43.8%) | 240.22 bp | 260.54 bp | 238.63 bp |
 
-Error is the mean absolute difference from the next observed close divided by the origin close, in basis points. Each row compares identical observations across models. The new model fit next-session returns to mean tone per source with ridge penalty 25 and no intercept. It predicted direction correctly in 51.7% of Hong Kong observations and 56.2% of Korean observations.
+Each model was scored on the same stock dates. Error is the mean absolute difference between the estimate and the next observed close, divided by the starting close. Lower is better. One basis point (bp) equals 0.01%. Direction distinguishes up, down and flat. The pooled percentage gives each stock observation equal weight.
 
-These are exploratory walk-forward results on a backfilled archive inspected during development. Publication time assumes immediate availability. Each refit used only earlier observations whose outcomes were known at the cutoff. Hong Kong used session windows. Korea required Telegram and Exa in overlapping ten-day windows. Korean closes ended December 24, before the Naver posts arrived. Exa news is separate from social coverage. Zero or missing tone contributes zero. The Hong Kong 95% block bootstrap interval for mean daily improvement over unchanged close includes zero (−0.34 to +6.89 bp). Korea has only 15 dates. A future sample is needed to establish an advantage.
+### What the evidence supports
 
-From `pipeline`, run `python tone.py` with a saved backfill to generate `output/tone/results.html`, `checks.csv` and `estimates.csv`. The private source archive is excluded from this repository. The root HTML is a synthetic demo. To test the code without credentials use `python -m unittest discover`.
+- **Hong Kong.** Telegram and LIHKG both appeared in 24 of 151 test windows. All 13 archived LIHKG records scored zero under the dictionary, so that source contributed no directional signal.
+- **South Korea.** Telegram and Exa supplied usable inputs. All Naver posts arrived after the last available Korean close on December 24. None of the 73 test windows had two social sources. Exa news is counted separately.
+- **Uncertainty.** The Hong Kong 95% block-bootstrap interval for mean daily improvement over unchanged close was −3.86 to +10.50 bp, which includes zero. Korea had too few dates for this interval. Overlapping windows and stocks sharing dates make the observations dependent.
 
-Optional `python tone.py --forums` uses up to 20 Exa searches for dated public Blind and LIHKG posts. It saves separate results under `output/tone/forums`. Check the two-source subset and coverage before making claims. Search results may be sparse. This extra run is excluded from the table above.
+**The two-social-source requirement remains partially met.** This study measures performance with available inputs. The archive informed model development, so a fresh prospective test is needed to establish whether the improvement persists.
 
-Open **Eastmark.html** after extracting the archive. The self contained dashboard uses fictional data, works offline and requires no credentials. External links require internet access. The downloadable CSV contains the historical predictions and the two baselines.
+### How the model works
+
+At 09:00 UTC on each origin date, [the ten-day study](pipeline/tone.py) averages dictionary-based tone separately by source over the preceding ten days. Both Telegram and Exa must be present. Ridge regression with a penalty of 25 and no intercept learns weights for these source averages. Missing and neutral tone both contribute zero. The estimate equals the last close multiplied by one plus the predicted return.
+
+Each walk-forward refit uses only earlier stock dates whose next close was known by the forecast cutoff. Historical publication timestamps assume immediate availability. The comparison uses an unchanged-close baseline and a separate ridge model trained on price and volume features.
+
+### Reproduce the study
+
+The repository excludes private provider archives and credentials. The exact figures require the December 28 backfill. New searches can return different records. For a credential-free walkthrough, see [Reproduce locally](#reproduce-locally).
+
+From `pipeline` with dependencies installed and a saved `private/backfill/*/archive.json`, run offline:
+
+```powershell
+python tone.py --ten-day
+Start-Process .\output\ten-day\results.html
+```
+
+Inspect `checks.csv` in the same folder for predictions, actual closes and source coverage. `estimates.csv` contains estimates awaiting outcomes in the archive. Running `python tone.py` without the flag uses shorter Hong Kong session windows and produces different results. The main dashboard uses a separate price-and-sentiment model.
 
 ## Check a saved provider run
 
@@ -25,7 +50,7 @@ From `pipeline`, run `python main.py replay` with your local `private/archive.js
 - **Matched text** compares identical ticker dates. A second ridge regression (alpha 25, no intercept) learns from earlier held-out price errors using daily source scores and log counts. Missing sources contribute zero. This exploratory model accepts partial coverage and may have only one prior text observation. Check the source mix and training counts in `benchmark.csv` and `estimates.csv`.
 - **Full model** keeps its original history and coverage requirements. The exploratory checks cannot establish its accuracy. Check origin dates for stale closes. Publication-based backtests assume immediate access to the text. Use `python main.py replay --clock seen` for the stricter retrieval clock.
 
-## A two minute review
+## A two-minute demo review
 
 1. Select Hong Kong or South Korea. Pick a company in the ranking. Compare its last close with the next session estimate.
 2. Expand **What moved this estimate?** to see the baseline and signed contributions from price features, the local forum, Telegram and Exa. These are terms in an equation, not causal explanations.
@@ -60,13 +85,14 @@ For each company and origin, subtract the full model's absolute error from the b
 
 ## Run with provider data
 
-See [pipeline setup, actor IDs and limitations](pipeline/README.md). Copy pipeline/.env.example to pipeline/.env locally and fill in your own credentials. If replacing an older installation, copy only your existing .env into the new pipeline folder. Never commit it or include it in a shared ZIP. Use the published release archive as the clean submission.
+See [pipeline setup, actor IDs and limitations](pipeline/README.md). Copy pipeline/.env.example to pipeline/.env locally and fill in your own credentials. If replacing an older installation, copy only your existing .env into the new pipeline folder. Never commit it or include it in a shared ZIP.
 
 From pipeline, run the following with your environment's Python.
 
 - `python main.py doctor` checks local configuration and assets without displaying keys or authenticating.
 - `python main.py plan` prints inputs without network access.
-- `python main.py live` makes four Apify runs and ten Exa searches. Review billing before use. The requested actor caps sum to USD 4.65. Exa and any other fees are separate. Live availability and data quality remain unverified.
+- `python main.py live` makes four Apify runs and ten Exa searches. Review billing before use. The requested actor caps sum to USD 4.65. Exa and any other fees are separate. Verify coverage after each run.
+- `python backfill.py` requests older Telegram and LIHKG posts and up to 50 Exa searches using the saved prices. It can incur additional charges. The optional `python tone.py --ten-day --forums` can make up to 20 more Exa searches. The reported study excludes that search.
 - Open `output/live/published/dashboard.html`. Each successful run writes a new snapshot. Verify the timestamp and source coverage. A failed run can leave an older report on disk.
 - `python main.py replay --clock seen` uses the saved archive without another provider request, imposing first observation times. New posts collected after the snapshot can only enter later snapshots. A first run can show no eligible data. Repeat collection over trading days before measuring real performance.
 
