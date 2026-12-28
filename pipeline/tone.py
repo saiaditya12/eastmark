@@ -13,7 +13,7 @@ from sentiment.universe import DAY, utc, MARKETS
 from sentiment.research import compare
 
 
-def rows_for(snapshot):
+def rows_for(snapshot, ten_day=False):
     history, latest = make_rows(snapshot)
     groups = {}
     for post in dedupe(snapshot['posts']):
@@ -23,10 +23,10 @@ def rows_for(snapshot):
         if any(i in ('Stale price','Recent split') for i in r.get('issues',[])):
             continue
         end = utc(r['cutoff'])
-        if r['market']=='KRX':
+        if ten_day or r['market']=='KRX':
             if end-10*DAY < utc(snapshot['since']):
                 continue
-            sources = ('Naver','Blind','Telegram','Exa')
+            sources = ('Naver','Blind','Telegram','Exa') if r['market']=='KRX' else ('LIHKG','Telegram','Exa')
             posts = [p for t,p in groups.get(r['ticker'],[]) if end-10*DAY<t<=end]
             scores = [[p['score'] for p in posts if p['source']==k] for k in sources]
             if not scores[-1] or not scores[-2]:
@@ -42,8 +42,8 @@ def rows_for(snapshot):
     return result
 
 
-def run_study(snapshot):
-    rows = rows_for(snapshot)
+def run_study(snapshot, ten_day=False):
+    rows = rows_for(snapshot, ten_day)
     checks, estimates = [], []
     for market in MARKETS:
         pool = [r for r in rows if r['market']==market]
@@ -79,8 +79,8 @@ def run_study(snapshot):
     return checks, estimates
 
 
-def report(snapshot, folder):
-    checks, estimates = run_study(snapshot)
+def report(snapshot, folder, ten_day=False):
+    checks, estimates = run_study(snapshot, ten_day)
     folder.mkdir(parents=True,exist_ok=True)
     for name,rows in [('checks',checks),('estimates',estimates)]:
         csv_file(folder/(name+'.csv'),rows,CHECK+['sources','dual'],snapshot['mode'])
@@ -101,6 +101,12 @@ def report(snapshot, folder):
         dual = [r for r in full if r['dual']]
         page.append(f'<h2>{market} · {len(dual)} of {len(full)} rows with two social sources</h2>')
         print(market,len(full),'checks,',len(dual),'with two social sources')
+        forum = MARKETS[market][0]
+        if any(forum in row['sources'] for row in full) and not any(
+                p['source']==forum and p['score'] for p in snapshot['posts']):
+            note = f'{forum} appears in the archive but every tone score is zero. It contributes no signal.'
+            print(note)
+            page.append('<p>'+note+'</p>')
         output = []
         for name, group in [('All eligible',full),('Two social sources',dual)]:
             if not group:
@@ -126,19 +132,24 @@ def report(snapshot, folder):
     Exa news never counts as social. Public forum pages found through search count by their original platform.
     Publication times assume immediate availability. An unchanged prediction is directionally correct only on a flat close.
     Test rows can share a date. Repeated windows can include the same post.</p>''')
+    if ten_day:
+        page[-1] = page[-1].replace("Hong Kong uses the session window. Korea uses", "Both exchanges use")
+        page.insert(1, '<b>Rolling ten-day windows for both exchanges</b>')
     (folder/'results.html').write_text(''.join(page),encoding='utf-8')
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--forums',action='store_true',help='Use Exa credits to look up public forum posts')
+    parser.add_argument('--ten-day',action='store_true',help='Use trailing ten-day windows on both exchanges')
     args=parser.parse_args()
     paths=sorted(Path('private/backfill').glob('*/archive.json'))
     if not paths:
         raise SystemExit('Missing local backfill archive.')
     data=json.loads(paths[-1].read_text(encoding='utf-8'))
-    report(data,Path('output/tone'))
+    out=Path('output/ten-day' if args.ten_day else 'output/tone')
+    report(data,out,args.ten_day)
     if args.forums:
         from forums import enrich
         expanded=enrich(data,paths[-1].parent/'forums')
-        report(expanded,Path('output/tone/forums'))
+        report(expanded,out/'forums',args.ten_day)
