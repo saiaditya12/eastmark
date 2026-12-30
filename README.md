@@ -42,6 +42,15 @@ Start-Process .\output\ten-day\results.html
 
 Inspect `checks.csv` in the same folder for predictions, actual closes and source coverage. `estimates.csv` contains estimates awaiting outcomes in the archive. Running `python tone.py` without the flag uses shorter Hong Kong session windows and produces different results. The main dashboard uses a separate price-and-sentiment model.
 
+## Optional Groq experiment
+
+From `pipeline`, run `python llm_tone.py` with the saved backfill. Enter your Groq key at the hidden prompt or set `GROQ_API_KEY` locally. No Ollama installation is required. The default sends company identifiers and up to 1,800 characters per LIHKG record to Groq using `openai/gpt-oss-20b`. Only process material you are allowed to share. Each uncached record uses one request and consumes provider quota.
+
+- Review `output/groq/lihkg/review.json` for labels and reasons. The experiment treats unconfirmed claims as zero. A flag is a language classification, not verification.
+- Open `output/groq/lihkg/comparison.json` for the matched dictionary and hybrid results. The original archive stays unchanged.
+- Use `python llm_tone.py --all` to send eligible records from all sources. Results go to `output/groq/all`. The default is 90 new requests per invocation. Rerun after a limit resets to reuse cached scores. Results appear once the requested set is complete.
+- Use `--local` to opt into Ollama. Automated tests mock provider calls. The figures above are dictionary results.
+
 ## Check a saved provider run
 
 From `pipeline`, run `python main.py replay` with your local `private/archive.json`. No API calls are made. Open `output/replay/published/audit.html`. The same audit is generated alongside future live dashboards. The archive stays local.
