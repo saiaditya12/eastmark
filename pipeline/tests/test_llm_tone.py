@@ -34,3 +34,24 @@ class LLMTests(TestCase):
         self.assertTrue(audit and all(x['source']=='LIHKG' and x['score']==0 for x in audit))
         result=compare(data,revised)
         self.assertEqual(result['KRX']['dictionary'],result['KRX']['experiment'])
+
+    @patch('llm_tone.groq_key',return_value='test-only')
+    @patch('llm_tone.CLIENT.open')
+    def test_remote(self,opener,key):
+        from io import BytesIO
+        from llm_tone import Groq, GROQ_MODEL, GROQ_VERSION, GROQ_URL
+        answer=dict(tone='neutral',unconfirmed=False,reason='No claim')
+        reply={'choices':[{'message':{'content':json.dumps(answer)}}]}
+        opener.return_value=BytesIO(json.dumps(reply).encode())
+        remote=Groq(1)
+        post=generate()['posts'][0]
+        with TemporaryDirectory() as d:
+            for _ in range(2):
+                self.assertEqual(classify(post,GROQ_MODEL,GROQ_VERSION,Path(d),remote),answer)
+            self.assertEqual(opener.call_count,1)
+            req=opener.call_args.args[0]
+            self.assertEqual(req.full_url,GROQ_URL)
+            self.assertTrue(json.loads(req.data)['response_format']['json_schema']['strict'])
+            self.assertNotIn(b'test-only',req.data)
+            with self.assertRaises(SystemExit):
+                remote(GROQ_MODEL,[])
